@@ -29,7 +29,7 @@ To use the real extension, visit `chrome://extensions` or `edge://extensions`, e
 
 ## Design
 
-The introduction uses three layers of procedurally drawn contours. Scrolling moves the layers at different speeds. A skip action and reduced-motion mode keep the introduction optional. The daily workspace prioritizes tasks, with list and board views of the same records.
+The introduction uses three layers of procedurally drawn contours. Scrolling moves the layers at different speeds. The heading, description and interactive example appear in sequence. Scrolling, arrow keys and chapter buttons share the same timing. Users can reverse the transition, skip the introduction or use the system preference for reduced motion. The daily workspace prioritizes tasks, with list and board views of the same records.
 
 ## Development
 
