@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Jobfolio",
+  "description": "Save job listings, track applications and plan your next steps. Local storage, no account.",
+  "version": "0.1.0",
+  "permissions": ["activeTab", "scripting", "alarms"],
+  "optional_permissions": ["notifications"],
+  "background": { "service_worker": "worker.js" },
+  "action": {
+    "default_title": "Jobfolio · Save job",
+    "default_popup": "popup.html"
+  },
+  "options_page": "index.html",
+  "commands": {
+    "open-board": {
+      "suggested_key": { "default": "Alt+Shift+J" },
+      "description": "Open Jobfolio"
+    }
+  },
+  "icons": { "16": "16.png", "32": "32.png", "48": "48.png", "128": "128.png" }
+}
