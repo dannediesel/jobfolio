@@ -22,8 +22,10 @@ To use the real extension, visit `chrome://extensions` or `edge://extensions`, e
 
 1. Open a job listing and click Jobfolio. A single clearly identified JobPosting can be saved immediately. On pages with incomplete data, review the draft first.
 2. Open the dashboard with **Alt + Shift + J** or the extension options page. Add an unsolicited application with just an employer name.
-3. Set a next step and a date. Today's tasks appear above the list. Use the stage menu or drag a card on the board. The calendar collects tasks and deadlines.
-4. Switch between Swedish and English, or choose Midnight, Archipelago or Iris in settings. Export a JSON backup before removing the extension.
+3. Use the stage menu or drag a card on the board. Jobfolio suggests a next step in the current language. Type your own to override it, or choose **Reset suggestion** to follow the stage again.
+4. After applying, click Jobfolio on the confirmation page. When it recognizes a Swedish or English confirmation, check the selected job or pick a saved one and click **Mark as applied**. You can also add a new application or mark a job directly from the listing receipt. Jobfolio never submits an application.
+5. Give a step a date to put it on the calendar. A new stage clears the old automatic step's reminder. Custom tasks keep their dates. Closing an application pauses reminders.
+6. Switch between Swedish and English, or choose Midnight, Archipelago or Iris in settings. Export a JSON backup before removing the extension.
 
 ## Design
 

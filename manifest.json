@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Jobfolio",
   "description": "Save job listings, track applications and plan your next steps. Local storage, no account.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "permissions": ["activeTab", "scripting", "alarms"],
   "optional_permissions": ["notifications"],
   "background": { "service_worker": "worker.js" },
