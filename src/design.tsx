@@ -1,0 +1,416 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Check, ChevronDown, MousePointer2, Globe2 } from "lucide-react";
+import { terrain } from "./terrain";
+import { logos } from "./marks";
+import type { Job, Prefs } from "./model";
+export type T = (sv: string, en: string) => string;
+export const languages =
+  (p: Prefs): T =>
+  (sv, en) =>
+    p.lang === "sv" ? sv : en;
+export function Brand() {
+  return (
+    <div className="brand">
+      <svg
+        aria-hidden="true"
+        width="31"
+        height="32"
+        viewBox="0 0 34 36"
+        fill="currentColor"
+      >
+        <path d="M21 2H32L24 25C21 33 11 36 4 30L1 27C8 28 13 25 15 19Z" />
+        <path d="M8 6H18L13 19C11 24 5 25 1 23Z" />
+      </svg>
+      Jobfolio
+    </div>
+  );
+}
+export function Button({
+  label,
+  click,
+  children,
+  on = false,
+}: {
+  label: string;
+  click: () => void;
+  children: ReactNode;
+  on?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className={"ic " + (on ? "on" : "")}
+      aria-label={label}
+      title={label}
+      onClick={click}
+    >
+      {children}
+    </button>
+  );
+}
+const art = terrain();
+export function Terrain({ left }: { left: number }) {
+  return (
+    <div
+      className="scene"
+      style={
+        { "--rise": Math.max(0, 2 - left) * -14 + "px" } as React.CSSProperties
+      }
+      dangerouslySetInnerHTML={{ __html: art }}
+    />
+  );
+}
+export function Company({ job }: { job: Job }) {
+  const idx = [
+    "Nordform",
+    "Luma",
+    "Forma",
+    "Fjord",
+    "Orbit",
+    "Klint",
+    "Vektor",
+    "Ateljé",
+    "Linje",
+  ].indexOf(job.name);
+  return (
+    <div className="co">
+      {idx !== -1 ? (
+        <svg
+          viewBox="0 0 36 36"
+          aria-hidden
+          dangerouslySetInnerHTML={{ __html: logos[idx] }}
+        />
+      ) : (
+        <b className="monogram">{job.name[0]?.toUpperCase()}</b>
+      )}
+      <span>{job.name}</span>
+    </div>
+  );
+}
+export function Ring({ s }: { s: number }) {
+  return (
+    <span className={"ring r" + s} aria-hidden>
+      {s === 3 ? <Check size={10} /> : null}
+    </span>
+  );
+}
+export function Modal({
+  close,
+  children,
+  cl = "",
+}: {
+  close: () => void;
+  children: ReactNode;
+  cl?: string;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return (
+    <dialog
+      className={cl}
+      ref={ref}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === ref.current) {
+          const r = e.currentTarget.getBoundingClientRect();
+          if (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          )
+            close();
+        }
+      }}
+    >
+      {children}
+    </dialog>
+  );
+}
+type ThemeProps = { p: Prefs; pick: (p: Prefs) => void };
+export function Themes({ p, pick }: ThemeProps) {
+  const t = languages(p);
+  return (
+    <div className="palettes">
+      {(["night", "sea", "iris"] as const).map((theme, i) => (
+        <button
+          type="button"
+          key={theme}
+          aria-pressed={p.theme === theme}
+          onClick={() => pick({ ...p, theme })}
+        >
+          <i className={theme} />
+          {[t("Midnatt", "Midnight"), t("Skärgård", "Archipelago"), "Iris"][i]}
+        </button>
+      ))}
+    </div>
+  );
+}
+// Three independent contour families move at different depths. The illustration is local SVG.
+function Ridge({ layer }: { layer: number }) {
+  return (
+    <svg
+      viewBox="0 0 1440 400"
+      preserveAspectRatio="none"
+      className={"ridge layer" + layer}
+      aria-hidden
+    >
+      {Array.from({ length: 44 }, (_, k) => {
+        let d = "",
+          a = k / 44;
+        for (let x = -20; x <= 1460; x += 8) {
+          const t = x / 1440,
+            peak = (u: number, w: number) =>
+              Math.exp(-Math.pow((t - u) / w, 2));
+          const y =
+            [
+              202 -
+                163 * peak(0.25 - 0.11 * a, 0.19) -
+                128 * peak(0.79 + 0.14 * a, 0.16) +
+                a * 172,
+              259 -
+                170 * peak(0.94 - 0.15 * a, 0.28) -
+                130 * peak(0.04 + 0.15 * a, 0.22) +
+                a * 160,
+              334 -
+                145 * peak(0.34 + 0.22 * a, 0.27) -
+                86 * peak(1.05 - 0.08 * a, 0.2) +
+                a * 120,
+            ][layer] +
+            6 * Math.sin(x / 54 + a * 3 + layer);
+          d += (x < -19 ? "M" : "L") + x + " " + y.toFixed(1);
+        }
+        return (
+          <path
+            key={k}
+            d={d}
+            fill="none"
+            stroke="currentColor"
+            opacity={(1 - a ** 2) * [0.43, 0.57, 0.72][layer]}
+            strokeWidth=".94"
+            vectorEffect="non-scaling-stroke"
+          />
+        );
+      })}
+    </svg>
+  );
+}
+const waves = (
+  <div className="waves">
+    <div className="rising" />
+    {[0, 1, 2].map((n) => (
+      <Ridge key={n} layer={n} />
+    ))}
+  </div>
+);
+export function Intro({
+  p,
+  pick,
+  enter,
+  demo,
+}: ThemeProps & { enter: () => void; demo: boolean }) {
+  const t = languages(p),
+    [active, set] = useState(0),
+    [tried, tryIt] = useState(false),
+    stage = useRef<HTMLDivElement>(null);
+  function jump(i: number) {
+    window.scrollTo({
+      top:
+        Math.max(0, Math.min(2, i)) *
+        (stage.current!.parentElement!.offsetHeight / 3),
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
+  useEffect(() => {
+    const el = stage.current!,
+      reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let raf = 0;
+    function paint() {
+      const x = Math.min(
+          2,
+          Math.max(0, scrollY / (el.parentElement!.offsetHeight / 3)),
+        ),
+        v = reduced.matches ? Math.round(x) : x;
+      set(Math.round(x));
+      el.style.setProperty("--pos", String(v));
+      el.querySelectorAll<HTMLElement>(".chapter").forEach((node, i) => {
+        const r = Math.max(-1, Math.min(1, i - v));
+        node.style.opacity = String(
+          Math.max(0, 1 - 2.0 * Math.max(0, Math.abs(r) - 0.1)),
+        );
+        node.style.transform =
+          "translate3d(0," + r * 24 + "vh,0) scale(" + (1 - r * 0.16) + ")";
+        node.inert = i !== Math.round(x);
+      });
+    }
+    function draw() {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(paint);
+    }
+    function key(e: KeyboardEvent) {
+      if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+        e.preventDefault();
+        jump(
+          Math.round(scrollY / innerHeight) + (e.key === "ArrowDown" ? 1 : -1),
+        );
+      }
+    }
+    paint();
+    window.addEventListener("keydown", key);
+    window.addEventListener("scroll", draw, { passive: true });
+    window.addEventListener("resize", draw);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", draw);
+      window.removeEventListener("resize", draw);
+      window.removeEventListener("keydown", key);
+    };
+  }, []);
+  return (
+    <div className="story">
+      <div className="snap" aria-hidden />
+      <div className="snap" aria-hidden />
+      <div className="snap" aria-hidden />
+      <div className="stage" ref={stage}>
+        <div className="introbar">
+          <Brand />
+          <button
+            className="locale"
+            onClick={() => pick({ ...p, lang: p.lang === "sv" ? "en" : "sv" })}
+          >
+            <Globe2 size={16} />
+            {t("English", "Svenska")}
+          </button>
+          <button className="lite" onClick={enter}>
+            {t("Hoppa över", "Skip")}
+          </button>
+        </div>
+        {waves}
+        <section className="chapter first">
+          <h1>
+            {t("Ett jobb", "One job")}
+            <br />
+            <em>{t("i taget.", "at a time.")}</em>
+          </h1>
+          <p>
+            {t(
+              "Samla annonser, följ dina ansökningar och se vad som väntar härnäst.",
+              "Save jobs, track applications and see what comes next.",
+            )}
+          </p>
+        </section>
+        <section className="chapter second">
+          <div>
+            <h2>
+              {t("En annons.", "One listing.")}
+              <br />
+              <em>{t("Ett klick.", "One click.")}</em>
+            </h2>
+            <p>
+              {t(
+                "Fäst Jobfolio i verktygsfältet. Klicka på ikonen när du hittar ett jobb du gillar. Om något saknas får du fylla i det själv.",
+                "Pin Jobfolio to your toolbar. Click its icon on a job you like. You can fill in any missing details.",
+              )}
+            </p>
+          </div>
+          <div className="sample">
+            <div className="browserline">
+              <i />
+              <i />
+              <i />
+              <span className="push mono">jobb.example</span>
+              <button
+                aria-label={t("Prova ikonen", "Try the icon")}
+                onClick={() => tryIt(!tried)}
+              >
+                <Brand />
+              </button>
+            </div>
+            {tried ? (
+              <div className="paper object">
+                <span className="confirm">
+                  <Check size={19} />
+                  {t("Annons sparad", "Job saved")}
+                </span>
+                <h3>Frontend Engineer</h3>
+                <span className="small">Linje · Linköping</span>
+                <div className="foot">
+                  <button className="link" onClick={() => tryIt(false)}>
+                    {t("Ångra", "Undo")}
+                  </button>
+                  <button className="primary" onClick={() => jump(2)}>
+                    {t("Fortsätt", "Continue")}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="paper object">
+                <span className="small">Linje · Linköping</span>
+                <h3>Frontend Engineer</h3>
+                <div className="skeleton" />
+                <button className="link" onClick={() => tryIt(true)}>
+                  <MousePointer2 size={16} />
+                  {t("Prova att spara", "Try saving")}
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+        <section className="chapter last">
+          <h2>
+            {t("Din egen", "Make it")} <em>{t("rytm.", "yours.")}</em>
+          </h2>
+          <p>
+            {demo
+              ? t(
+                  "Utforska med exempeldata. Allt återställs när du laddar om sidan.",
+                  "Explore sample jobs. Reload to reset the demo.",
+                )
+              : t(
+                  "Dina ansökningar stannar i den här webbläsaren. Du kan byta tema när du vill.",
+                  "Your jobs stay in this browser. You can change themes anytime.",
+                )}
+          </p>
+          <Themes p={p} pick={pick} />
+          <button className="primary start" onClick={enter}>
+            {demo
+              ? t("Öppna demon", "Open demo")
+              : t("Öppna Jobfolio", "Open Jobfolio")}
+          </button>
+        </section>
+        <div className="steps">
+          {[0, 1, 2].map((n) => (
+            <button
+              key={n}
+              aria-label={
+                [
+                  t("Introduktion", "Introduction"),
+                  t("Spara jobb", "Save jobs"),
+                  t("Välj tema", "Choose theme"),
+                ][n]
+              }
+              className={active === n ? "current" : ""}
+              onClick={() => jump(n)}
+            >
+              <i />
+            </button>
+          ))}
+        </div>
+        {active < 2 && (
+          <button className="follow" onClick={() => jump(active + 1)}>
+            {active
+              ? t("Välj tema", "Choose theme")
+              : t("Se hur det fungerar", "See how it works")}
+            <ChevronDown size={18} />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
