@@ -97,3 +97,91 @@ try {
 } finally {
   await ctx.close();
 }
+
+// A disposable test copy can read a synthetic listing served on localhost.
+// Production builds keep activeTab and never receive persistent host access.
+async function exerciseCapture() {
+  const { createServer } = await import("node:http");
+  const { mkdtemp, cp, rm, readFile, writeFile } =
+    await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const fixture = await mkdtemp(resolve(tmpdir(), "jobfolio-fixture-"));
+  const listing = {
+    "@type": "JobPosting",
+    title: "Systems Engineer",
+    hiringOrganization: { name: "Example AB" },
+    validThrough: "2027-07-14",
+  };
+  const server = createServer((req, res) => {
+    res.setHeader("content-type", "text/html");
+    res.end(
+      '<script type="application/ld+json">' +
+        JSON.stringify(
+          req.url?.includes("multi") ? [listing, listing] : listing,
+        ) +
+        "</script><h1>Test</h1>",
+    );
+  });
+  let browser;
+  try {
+    await new Promise((ok, fail) => {
+      server.once("error", fail);
+      server.listen(0, "127.0.0.1", ok);
+    });
+    await cp(dir, fixture, { recursive: true });
+    const path = resolve(fixture, "manifest.json");
+    const manifest = JSON.parse(await readFile(path, "utf8"));
+    assert.equal(manifest.host_permissions, undefined);
+    manifest.host_permissions = ["http://127.0.0.1/*"];
+    await writeFile(path, JSON.stringify(manifest));
+    browser = await chromium.launchPersistentContext("", {
+      channel: "chromium",
+      headless: true,
+      executablePath: process.env.CHROMIUM_PATH || undefined,
+      args: [
+        "--disable-extensions-except=" + fixture,
+        "--load-extension=" + fixture,
+      ],
+    });
+    const worker =
+      browser.serviceWorkers()[0] ||
+      (await browser.waitForEvent("serviceworker", { timeout: 10000 }));
+    const board = await browser.newPage();
+    await board.goto(
+      "chrome-extension://" + new URL(worker.url()).host + "/index.html",
+    );
+    const source = await browser.newPage();
+    const base = "http://127.0.0.1:" + server.address().port + "/listings/";
+    async function capture(suffix) {
+      const url = base + suffix;
+      await source.goto(url);
+      return board.evaluate(async (url) => {
+        const tabs = await chrome.tabs.query({});
+        const tab = tabs.find((t) => t.url === url);
+        if (!tab) throw Error("Missing fixture tab");
+        return chrome.runtime.sendMessage({
+          kind: "capture",
+          tab: tab.id,
+          url,
+        });
+      }, url);
+    }
+    const a = await capture("42?utm_source=news");
+    assert.equal(a.saved?.name, "Example AB");
+    assert.equal(a.saved?.deadline, "2027-07-14");
+    assert.equal(a.saved?.url, base + "42");
+    const b = await capture("42?utm_source=direct");
+    assert.equal(b.duplicate, a.saved.id);
+    const ambiguous = await capture("multi");
+    assert.ok(ambiguous.draft);
+    assert.equal(ambiguous.state.jobs.length, 1);
+    console.log(
+      "Isolated listing capture, URL deduplication and ambiguous page review passed",
+    );
+  } finally {
+    await browser?.close();
+    server.close();
+    await rm(fixture, { recursive: true, force: true });
+  }
+}
+await exerciseCapture();
