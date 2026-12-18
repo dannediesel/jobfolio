@@ -1,8 +1,18 @@
 import "fake-indexeddb/auto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { apply, blank, cleanURL, empty, validDay, due } from "../src/model";
-import { extract } from "../src/capture";
+import {
+  apply,
+  blank,
+  cleanURL,
+  empty,
+  validDay,
+  due,
+  nextStep,
+  changeStage,
+  completeStep,
+} from "../src/model";
+import { extract, matchConfirmation } from "../src/capture";
 import { transact } from "../src/storage";
 const url = "https://jobs.example/jobs?id=42";
 const ad = {
@@ -123,4 +133,83 @@ test("Restore into empty board, never overwrite or merge", () => {
     }).error,
     "invalid",
   );
+});
+
+const sv = (s: string) => s;
+const en = (_: string, e: string) => e;
+test("Old records with empty tasks follow all stages in both languages", () => {
+  const original = job();
+  const labels = [
+    ["Skicka din ansökan", "Send your application"],
+    ["Väntar på svar", "Waiting for a response"],
+    ["Förbered dig inför intervjun", "Prepare for your interview"],
+    ["Ta ställning till erbjudandet", "Review the offer"],
+    ["Inga fler steg", "No further steps"],
+  ];
+  labels.forEach(([swedish, english], s) => {
+    const j = changeStage(original, s);
+    assert.equal(nextStep(j, sv), swedish);
+    assert.equal(nextStep(j, en), english);
+    assert.equal(j.task, "");
+    assert.equal(due(j), 0);
+  });
+});
+test("A user override survives moves and is paused on close", () => {
+  const j = { ...job(), task: "Ring Sam", date: "2027-01-03", time: "13:37" };
+  const moved = changeStage(j, 1);
+  assert.equal(nextStep(moved, en), j.task);
+  assert.equal(due(moved), due(j));
+  const closed = changeStage(moved, 4);
+  assert.equal(due(closed), 0);
+  assert.equal(nextStep(closed, sv), "Inga fler steg");
+  assert.equal(nextStep(changeStage(closed, 3), sv), j.task);
+  assert.equal(nextStep({ ...moved, task: " " }, sv), "Väntar på svar");
+});
+test("Only an explicit date schedules an automatic task, which expires on stage change", () => {
+  const j = { ...job(), deadline: "2027-01-06" };
+  assert.equal(due(j), 0);
+  const dated = { ...j, date: "2027-01-03", time: "13:37" };
+  assert.equal(due(dated), new Date("2027-01-03T13:37").getTime());
+  assert.equal(changeStage(dated, 0).time, "13:37");
+  const applied = changeStage(dated, 1);
+  assert.equal(due(applied), 0);
+  assert.equal(applied.time, "");
+  assert.equal(applied.deadline, j.deadline);
+  assert.equal(nextStep(applied, sv), "Väntar på svar");
+});
+test("Completing an automatic application advances once, without interpreting custom text", () => {
+  assert.equal(completeStep(job()).s, 1);
+  assert.equal(completeStep({ ...job(), s: 1 }).s, 1);
+  for (const task of [
+    "Skicka ansökan",
+    "Send application",
+    "Skicka din ansökan",
+  ]) {
+    const j = completeStep({ ...job(), task });
+    assert.equal(j.s, 0);
+    assert.equal(j.task, "");
+  }
+});
+test("Confirmation always needs review, even with complete listing metadata", () => {
+  const receipt = { heading: "Tack för din ansökan!", url, confirmed: true };
+  const r = extract({ ...receipt, blocks: [JSON.stringify(ad)] });
+  assert.equal(r.auto, false);
+  assert.equal(r.job.s, 1);
+  assert.equal(r.job.url, "");
+  assert.equal(r.job.role, ad.title);
+  assert.equal(extract({ ...receipt, blocks: [] }).job.role, "");
+});
+test("Match a receipt only on a stable link or unique company and role", () => {
+  const a = { ...job(), role: "Developer" };
+  const b = { ...job(), role: a.role, url: url + "1" };
+  assert.equal(matchConfirmation([a, b], url + "&utm_source=j", blank()), a);
+  assert.equal(
+    matchConfirmation([a, b], "https://jobs.example/sent", a),
+    undefined,
+  );
+  assert.equal(
+    matchConfirmation([a], "https://jobs.example/sent", blank()),
+    undefined,
+  );
+  assert.equal(matchConfirmation([a], "https://jobs.example/sent", b), a);
 });

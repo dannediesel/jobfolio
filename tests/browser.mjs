@@ -46,24 +46,39 @@ try {
   const button = (name) => p.getByRole("button", { name, exact: true });
   await button("Ny ansökan").click();
   await p.getByLabel("Företag").fill("Testbolag");
+  const step = p.getByRole("textbox", { name: "Uppgift", exact: true });
+  const stage = p.getByRole("combobox", { name: "Status", exact: true });
+  assert.equal(await step.inputValue(), "Skicka din ansökan");
+  await stage.selectOption("3");
+  assert.equal(await step.inputValue(), "Ta ställning till erbjudandet");
+  await step.fill("Mitt eget steg");
+  await stage.selectOption("4");
+  await p.getByText("Inga fler steg", { exact: true }).waitFor();
+  await stage.selectOption("0");
+  assert.equal(await step.inputValue(), "Mitt eget steg");
+  await button("Återställ förslag").click();
   await button("Spara").click();
   await p.getByText("Testbolag", { exact: true }).waitFor();
   await p.reload();
   await p.getByText("Testbolag", { exact: true }).waitFor();
+  await p.locator(".entry .next").getByText("Skicka din ansökan").waitFor();
   await p
     .getByLabel("Byt status för Testbolag")
     .selectOption({ label: "Intervju" });
 
   await p.getByText("Testbolag · Intervju").waitFor();
+  await p.locator(".next").getByText("Förbered dig inför intervjun").waitFor();
   await button("Tavelvy").click();
   await p.locator(".tile").dragTo(p.locator(".lane").nth(1));
   await p.locator(".lane").nth(1).getByText("Testbolag").waitFor();
+  await p.locator(".tile .next").getByText("Väntar på svar").waitFor();
   await button("Inställningar").click();
   await p.getByText("Iris", { exact: true }).click();
   await p.getByText("Byt till engelska").click();
   await p.getByLabel("Close", { exact: true }).click();
   await p.reload();
   await button("New application").waitFor();
+  await p.locator(".next").getByText("Waiting for a response").waitFor();
   assert.equal(await p.locator("body").getAttribute("data-tone"), "2");
   console.log(
     "Onboarding, create, reload, stage menu, drag, language and theme passed",
@@ -76,7 +91,17 @@ try {
   await pop.getByRole("button", { name: "Save", exact: true }).click();
   await pop.getByText("Job saved").waitFor();
   await p.getByText("Second job", { exact: true }).waitFor();
-  console.log("Popup fallback, cross-tab refresh passed");
+  await pop.getByText("Send your application").waitFor();
+  await pop
+    .getByRole("button", { name: "Mark as applied", exact: true })
+    .click();
+  await pop.getByText("Waiting for a response").waitFor();
+  await pop.getByRole("button", { name: "Undo", exact: true }).click();
+  await pop.getByText("Send your application").waitFor();
+  await p.getByText("Second job", { exact: true }).waitFor();
+  console.log(
+    "Popup fallback, status change, undo and cross-tab refresh passed",
+  );
   const demo = await ctx.newPage();
   await demo.goto(pathToFileURL(resolve("preview/Jobfolio.html")).href);
   await demo.getByText("Hoppa över").click();
@@ -113,13 +138,22 @@ async function exerciseCapture() {
     validThrough: "2027-07-14",
   };
   const server = createServer((req, res) => {
-    res.setHeader("content-type", "text/html");
+    res.setHeader("content-type", "text/html; charset=utf-8");
+    if (req.url?.includes("/receipt-only"))
+      return res.end("<h1>Tack för din ansökan!</h1>");
+    if (req.url?.includes("/not-sent"))
+      return res.end(
+        "<h1>Apply now</h1><h2 hidden>Application submitted</h2><form><h2>Application submitted</h2></form><button>Submit application</button>",
+      );
     res.end(
       '<script type="application/ld+json">' +
         JSON.stringify(
           req.url?.includes("multi") ? [listing, listing] : listing,
         ) +
-        "</script><h1>Test</h1>",
+        "</script><h1>Test</h1>" +
+        (req.url?.includes("/sent")
+          ? '<div role="status">Your application has been received.</div>'
+          : ""),
     );
   });
   let browser;
@@ -175,6 +209,19 @@ async function exerciseCapture() {
     const ambiguous = await capture("multi");
     assert.ok(ambiguous.draft);
     assert.equal(ambiguous.state.jobs.length, 1);
+    const unmatched = await capture("receipt-only");
+    assert.ok(unmatched.confirmation);
+    assert.equal(unmatched.confirmation.suggestedId, undefined);
+    assert.equal(unmatched.draft.s, 1);
+    assert.equal(unmatched.draft.role, "");
+    const negative = await capture("not-sent");
+    assert.equal(negative.confirmation, undefined);
+    assert.equal(negative.draft.s, 0);
+    const sent = await capture("sent");
+    assert.equal(sent.confirmation?.suggestedId, a.saved.id);
+    assert.equal(sent.state.jobs.length, 1);
+    assert.equal(sent.state.jobs[0].s, 0);
+    assert.equal(sent.draft.url, "");
     console.log(
       "Isolated listing capture, URL deduplication and ambiguous page review passed",
     );
