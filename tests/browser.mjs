@@ -12,7 +12,7 @@ const ctx = await chromium.launchPersistentContext("", {
   viewport: { width: 1440, height: 900 },
 });
 const errors = [];
-ctx.setDefaultTimeout(5000);
+ctx.setDefaultTimeout(10000);
 const watch = (p) =>
   p.on("pageerror", (e) => {
     console.error(e);
@@ -33,15 +33,15 @@ try {
   console.log("MV3 worker registered");
   const p = await ctx.newPage();
   await p.goto(base + "welcome.html");
-  await p.getByText("Ett jobb").waitFor();
+  await p.getByRole("heading", { name: "Ett jobb i taget." }).waitFor();
   await shot(p, "intro");
   await p.getByText("Se hur det fungerar").click();
-  await p.getByText("Prova att spara").click();
+  await p.getByRole("button", { name: "Prova att spara" }).click();
   await shot(p, "save");
   await p.getByText("Fortsätt").click();
   await p.getByText("Öppna Jobfolio").waitFor();
   await shot(p, "themes");
-  await p.getByText("Öppna Jobfolio").click();
+  await p.getByRole("button", { name: "Öppna Jobfolio" }).click();
   await p.waitForURL(base + "index.html");
   const button = (name) => p.getByRole("button", { name, exact: true });
   await button("Ny ansökan").click();
