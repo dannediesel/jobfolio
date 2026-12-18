@@ -1219,3 +1219,42 @@ body:not(.dark):not([data-tone="3"]) .check:hover {
   max-width: 100%;
   background-color: var(--paper);
 }
+
+.employerMark {
+  object-fit: contain;
+  width: 31px;
+  height: 31px;
+  flex: none;
+  padding: 3px;
+  border-radius: 8px;
+  background: #fff;
+}
+.panel .employerMark {
+  width: 42px;
+  height: 42px;
+}
+.listingDetails,
+.listingSource {
+  display: block;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 8px 0 12px;
+  overflow-wrap: anywhere;
+}
+.listingSource {
+  font-size: 12px;
+}
+.demoScenarios {
+  display: block;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+  color: var(--muted);
+}
+.demoScenarios select {
+  display: block;
+  color: var(--fg);
+  font-size: 14px;
+  margin-top: 6px;
+}

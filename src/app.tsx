@@ -1,3 +1,5 @@
+import { extract, matchConfirmation } from "./capture";
+import { identify, keyFor } from "./sources";
 import { createRoot } from "react-dom/client";
 import {
   useEffect,
@@ -60,14 +62,107 @@ const toDay = (i: number) => {
   d.setDate(d.getDate() + i);
   return day(d);
 };
-const sample = (t: T): Job => ({
-  ...blank(),
-  name: "Linje",
-  role: "Frontend Engineer",
-  city: "Linköping",
-  url: "https://example.org/jobs/frontend",
-  deadline: toDay(15),
-});
+function demoCapture(example: "listing" | "review" | "sent" | "repeat") {
+  const ad = {
+    "@type": "JobPosting",
+    title: "Frontend Engineer",
+    hiringOrganization: { name: "Linje" },
+    jobLocation: { address: { addressLocality: "Linköping" } },
+    employmentType: "FULL_TIME",
+    validThrough: toDay(15),
+  };
+  const review = example === "review";
+  return extract({
+    heading: review ? "UX Designer" : ad.title,
+    url: review
+      ? "https://example.org/jobs/design"
+      : example === "repeat"
+        ? "https://example.org/jobs/frontend?utm_source=another"
+        : "https://example.org/jobs/frontend?utm_source=demo",
+    blocks: review ? [] : [JSON.stringify(ad)],
+    confirmed: example === "sent",
+    hints: review
+      ? {
+          name: "Sund",
+          city: "Lund",
+          workplace: "Hybrid",
+          employment: "PART_TIME",
+        }
+      : {},
+  });
+}
+function labelFor(value: string | undefined, t: T) {
+  const labels: Record<string, string> = {
+    FULL_TIME: t("Heltid", "Full-time"),
+    PART_TIME: t("Deltid", "Part-time"),
+    CONTRACTOR: t("Uppdrag", "Contract"),
+    TEMPORARY: t("Tillfällig", "Temporary"),
+    INTERN: t("Praktik", "Internship"),
+    VOLUNTEER: t("Ideellt", "Volunteer"),
+    PER_DIEM: t("Daganställning", "Per diem"),
+    REMOTE: t("Distans", "Remote"),
+    HYBRID: "Hybrid",
+    ON_SITE: t("På plats", "On-site"),
+  };
+  return (value || "")
+    .split(" · ")
+    .map((s) => {
+      const key = s.toUpperCase().replace(/[- ]/g, "_");
+      return Object.hasOwn(labels, key) ? labels[key] : s;
+    })
+    .join(" · ");
+}
+function jobDetails(j: Job, t: T) {
+  return [j.city, labelFor(j.employment, t), labelFor(j.workplace, t)]
+    .filter(Boolean)
+    .join(" · ");
+}
+function sourceName(j: Job) {
+  if (!j.url) return "";
+  const source = identify(j.url).source;
+  return source === "Other"
+    ? new URL(j.url).hostname.replace(/^www[.]/, "")
+    : source;
+}
+function reviewMessage(reason: Result["review"], t: T) {
+  switch (reason) {
+    case "list":
+      return t(
+        "Öppna en enskild annons för att spara den, eller fyll i själv.",
+        "Open an individual listing to save it, or enter details manually.",
+      );
+    case "conflict":
+      return t(
+        "Annonsens länk stämmer inte med sidan. Kontrollera jobbet och ange rätt länk.",
+        "The listing link differs from this page. Check the job and enter the correct URL.",
+      );
+    case "changed":
+      return t(
+        "Sidan ändrades. Öppna Jobfolio igen på rätt annons.",
+        "The page changed. Reopen Jobfolio on the correct listing.",
+      );
+    case "closed":
+      return t(
+        "Annonsen verkar stängd. Vill du ändå spara den?",
+        "This job appears closed. Save it anyway?",
+      );
+    case "expired":
+      return t(
+        "Sista ansökningsdagen har passerat. Kontrollera datumet.",
+        "The deadline has passed. Check the date.",
+      );
+    case "incomplete":
+      return t(
+        "Kontrollera förslagen. Inget har sparats ännu.",
+        "Review the suggestions. Nothing has been saved yet.",
+      );
+    default:
+      return t(
+        "Kontrollera uppgifterna innan du sparar.",
+        "Review these details before saving.",
+      );
+  }
+}
 function examples(t: T) {
   const data: [string, string, number, string, number, string][] = [
     [
@@ -146,6 +241,7 @@ function App() {
     [err, error] = useState(""),
     [toast, ping] = useState<Toast>(),
     [edit, editing] = useState<Job>(),
+    [reason, reviewReason] = useState<Result["review"]>(),
     [prefs, settings] = useState(false),
     [receipt, show] = useState<Result & { previous?: Job }>(),
     [flash, setFlash] = useState(false);
@@ -232,8 +328,10 @@ function App() {
             url: tab.url || "",
           });
           if (r?.confirmation) show(r);
-          else if (r?.draft) editing(r.draft);
-          else if (r) show(r);
+          else if (r?.draft) {
+            reviewReason(r.review);
+            editing(r.draft);
+          } else if (r) show(r);
         } catch {
           error("Jobfolio · Try again");
         }
@@ -288,6 +386,7 @@ function App() {
   const clearModal = () => {
     editing(undefined);
     settings(false);
+    reviewReason(undefined);
     show(undefined);
     error("");
   };
@@ -350,7 +449,7 @@ function App() {
     (j) =>
       j.archived === archive &&
       (filter === -1 || j.s === filter) &&
-      [j.name, role(j), j.city]
+      [j.name, role(j), jobDetails(j, t), sourceName(j)]
         .join(" ")
         .toLowerCase()
         .includes(q.trim().toLowerCase()),
@@ -476,10 +575,23 @@ function App() {
       if (e.target === e.currentTarget && e.key === "Enter") editing(j);
     },
   });
-  const tryPopup = async () => {
-    const r = await send({ kind: "save", job: sample(t) });
+  const tryPopup = async (repeated = false) => {
+    const { job } = demoCapture(repeated ? "repeat" : "listing");
+    const r = await send({ kind: "save", job });
     if (r) show(r);
   };
+  function demoAction(value: string) {
+    if (value === "review") {
+      const { job, review } = demoCapture("review");
+      show(undefined);
+      reviewReason(review);
+      editing(job);
+    } else if (value === "sent") {
+      const { job } = demoCapture("sent");
+      const match = matchConfirmation(state.jobs, "", job);
+      show({ state, draft: job, confirmation: { suggestedId: match?.id } });
+    } else if (value === "listing") void tryPopup(true);
+  }
   async function markApplied(job: Job) {
     if (job.s !== 0 || job.archived) return;
     const r = await send({ kind: "save", job: changeStage(job, 1) });
@@ -515,9 +627,9 @@ function App() {
       </div>
       <h2>{role(j)}</h2>
       <p className="small">
-        {j.name}
-        {j.city && " · " + j.city}
+        {[j.name, jobDetails(j, t)].filter(Boolean).join(" · ")}
       </p>
+      {j.url && <span className="listingSource">{sourceName(j)}</span>}
       <div className="divider" />
       <div className="cluster small">
         <Ring s={j.s} />
@@ -566,26 +678,27 @@ function App() {
       format={format}
       err={err}
       jobs={state.jobs}
+      reason={reason}
+    />
+  );
+  const confirmation = receipt?.confirmation && receipt.draft && (
+    <Confirmation
+      close={clearModal}
+      t={t}
+      jobs={jobs.filter((j) => j.s === 0)}
+      suggestedId={receipt.confirmation.suggestedId}
+      mark={markApplied}
+      create={() => {
+        editing(receipt.draft);
+        show(undefined);
+      }}
+      err={err}
     />
   );
   if (popup)
     return (
       <div className="capture">
-        {receipt?.confirmation && receipt.draft ? (
-          <Confirmation
-            t={t}
-            jobs={jobs.filter((j) => j.s === 0)}
-            suggestedId={receipt.confirmation.suggestedId}
-            mark={markApplied}
-            create={() => {
-              editing(receipt.draft);
-              show(undefined);
-            }}
-            err={err}
-          />
-        ) : (
-          form || result || err
-        )}
+        {confirmation || form || result || err}
         {!form && (
           <button className="link boardlink" onClick={() => openBoard()}>
             {t("Översikt", "Overview")}
@@ -618,7 +731,7 @@ function App() {
             {demo && (
               <Button
                 label={t("Prova tillägget", "Try extension")}
-                click={tryPopup}
+                click={() => void tryPopup()}
               >
                 <Puzzle />
               </Button>
@@ -954,9 +1067,36 @@ function App() {
           {form}
         </Modal>
       )}
-      {j && (
+      {(j || confirmation) && (
         <Modal close={clearModal} cl="capture">
-          {result}
+          {confirmation || result}
+          {demo && (
+            <label className="demoScenarios">
+              {t("Prova ett scenario", "Try a scenario")}
+              <select value="" onChange={(e) => demoAction(e.target.value)}>
+                <option value="" disabled>
+                  {t("Välj exempel", "Choose example")}
+                </option>
+                <option value="listing">
+                  {t(
+                    "Samma annons via en ny länk",
+                    "Same job via another link",
+                  )}
+                </option>
+                <option value="review">
+                  {t(
+                    "Annons med ofullständiga uppgifter",
+                    "Incomplete listing",
+                  )}
+                </option>
+                {j?.s === 0 && (
+                  <option value="sent">
+                    {t("Bekräftelse efter ansökan", "Submission receipt")}
+                  </option>
+                )}
+              </select>
+            </label>
+          )}
         </Modal>
       )}
       {prefs && (
@@ -1132,6 +1272,7 @@ function Stats({ jobs, t }: { jobs: Job[]; t: T }) {
   );
 }
 function Confirmation({
+  close,
   t,
   jobs,
   suggestedId,
@@ -1141,6 +1282,7 @@ function Confirmation({
 }: {
   t: T;
   jobs: Job[];
+  close: () => void;
   suggestedId?: string;
   mark: (job: Job) => Promise<void>;
   create: () => void;
@@ -1150,7 +1292,14 @@ function Confirmation({
   const selected = jobs.find((j) => j.id === id);
   return (
     <>
-      <Brand />
+      <div className="dialogtop">
+        <Brand />
+        {demo && (
+          <Button label={t("Stäng", "Close")} click={close}>
+            <X />
+          </Button>
+        )}
+      </div>
       <p className="confirm">
         {t("Ansökan verkar vara skickad", "Application appears submitted")}
       </p>
@@ -1197,6 +1346,7 @@ function Confirmation({
 }
 
 function Editor({
+  reason,
   job,
   t,
   save,
@@ -1207,6 +1357,7 @@ function Editor({
   jobs,
 }: {
   job: Job;
+  reason?: Result["review"];
   t: T;
   save: (j: Job) => Promise<void>;
   remove: (j: Job) => void;
@@ -1225,7 +1376,16 @@ function Editor({
     invalid("");
   };
   function field(
-    key: "name" | "role" | "city" | "url" | "date" | "time" | "deadline",
+    key:
+      | "workplace"
+      | "employment"
+      | "name"
+      | "role"
+      | "city"
+      | "url"
+      | "date"
+      | "time"
+      | "deadline",
     label: string,
     type = "text",
     ph = "",
@@ -1236,8 +1396,23 @@ function Editor({
         <input
           type={type}
           required={key === "name"}
-          maxLength={key === "url" ? 2048 : 200}
-          value={j[key]}
+          maxLength={
+            key === "employment"
+              ? 160
+              : key === "workplace"
+                ? 80
+                : key === "url"
+                  ? 2048
+                  : 200
+          }
+          value={
+            (key === "employment" || key === "workplace") && job[key] === j[key]
+              ? labelFor(j[key], t)
+              : (j[key] ?? "")
+          }
+          onFocus={(e) => {
+            if (key === "employment" || key === "workplace") e.target.select();
+          }}
           placeholder={ph}
           onChange={(e) => update({ [key]: e.target.value })}
         />
@@ -1257,7 +1432,7 @@ function Editor({
         k.id !== j.id &&
         k.name.toLowerCase() === j.name.toLowerCase() &&
         k.role.toLowerCase() === j.role.toLowerCase() &&
-        (!j.url || cleanURL(j.url) !== k.url),
+        (!j.url || keyFor(cleanURL(j.url)) !== keyFor(k.url)),
     );
     if (
       twin &&
@@ -1273,6 +1448,7 @@ function Editor({
     await save({
       ...j,
       name: j.name.trim(),
+      logo: j.name.trim() === job.name ? j.logo : undefined,
       role: j.role.trim(),
       task: j.task.trim(),
       date: j.date || (j.time ? today : ""),
@@ -1299,24 +1475,22 @@ function Editor({
           </Button>
         )}
       </div>
-      {popup && (
-        <p className="caption">
-          {t(
-            "Kontrollera uppgifterna innan du sparar.",
-            "Review these details before saving.",
-          )}
-        </p>
+      {(popup || reason) && (
+        <p className="caption">{reviewMessage(reason, t)}</p>
       )}
       {!basic ? (
         <>
           <h2>{job.role || t("Spontanansökan", "Unsolicited application")}</h2>
+          {jobDetails(j, t) && (
+            <p className="listingDetails">{jobDetails(j, t)}</p>
+          )}
           <button className="small" type="button" onClick={() => show(true)}>
-            {j.city && j.city + " · "}
             {t("Redigera uppgifter", "Edit details")}
           </button>
           {j.url && (
             <a href={j.url} target="_blank" rel="noreferrer" className="source">
-              {t("Visa annons", "Open listing")} <ArrowUpRight size={14} />
+              {t("Visa annons", "Open listing")} · {sourceName(j)}{" "}
+              <ArrowUpRight size={14} />
             </a>
           )}
         </>
@@ -1329,14 +1503,37 @@ function Editor({
             "text",
             t("Spontanansökan", "Unsolicited application"),
           )}
-          <details open={!popup}>
+          <details
+            open={!popup || reason === "expired" || reason === "conflict"}
+          >
             <summary>
               {t(
-                "Ort, länk och sista ansökningsdag",
-                "Location, URL and deadline",
+                "Ort, anställning, länk och datum",
+                "Location, employment, link and date",
               )}
             </summary>
             {field("city", t("Ort", "Location"))}
+            {field(
+              "employment",
+              t("Anställningsform", "Employment type"),
+              "text",
+              t("Exempelvis heltid", "For example, full-time"),
+            )}
+            {field(
+              "workplace",
+              t("Arbetsplats", "Work arrangement"),
+              "text",
+              t("På plats, hybrid eller distans", "On-site, hybrid or remote"),
+            )}
+            {j.logo && (
+              <button
+                className="link"
+                type="button"
+                onClick={() => update({ logo: undefined })}
+              >
+                {t("Ta bort logotyp", "Remove logo")}
+              </button>
+            )}
             {field("url", t("Annonslänk", "Listing URL"), "url")}
             {field("deadline", t("Sök senast", "Apply by"), "date")}
           </details>

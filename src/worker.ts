@@ -1,3 +1,4 @@
+import { identify, keyFor } from "./sources";
 import { transact } from "./storage";
 import { readPage, extract, matchConfirmation } from "./capture";
 import { blank, due, type Command, type Result } from "./model";
@@ -13,20 +14,33 @@ async function run(c: Command): Promise<Result> {
       await chrome.scripting.executeScript({
         target: { tabId: c.tab },
         func: readPage,
+        args: [identify(c.url).source],
       })
     )[0]?.result;
   } catch {
     return { state, draft: blank() };
   }
-  if (!page || page.url !== c.url) return { state, draft: blank() };
-  const { job, auto } = extract(page);
+  const tab = await chrome.tabs.get(c.tab).catch(() => undefined);
+  if (
+    !page ||
+    page.url !== c.url ||
+    tab?.url !== c.url ||
+    (tab.pendingUrl && tab.pendingUrl !== c.url)
+  )
+    return { state, draft: blank(), review: "changed" };
+  const { job, auto, review } = extract(page);
   if (page.confirmed) {
     const match = matchConfirmation(state.jobs, page.url, job);
     if (match && (match.archived || match.s !== 0))
       return { state, duplicate: match.id };
     return { state, draft: job, confirmation: { suggestedId: match?.id } };
   }
-  if (!auto) return { state, draft: job };
+  if (!auto) {
+    const duplicate =
+      job.url && state.jobs.find((j) => keyFor(j.url) === keyFor(job.url));
+    if (duplicate) return { state, duplicate: duplicate.id };
+    return { state, draft: job, review };
+  }
   return transact({ kind: "save", job });
 }
 chrome.runtime.onMessage.addListener((c: Command, sender, respond) => {

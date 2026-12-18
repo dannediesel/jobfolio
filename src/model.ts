@@ -1,3 +1,4 @@
+import { keyFor } from "./sources";
 export type Prefs = {
   theme: "night" | "sea" | "iris";
   lang: "sv" | "en";
@@ -8,6 +9,9 @@ export type Job = {
   name: string;
   role: string;
   city: string;
+  employment?: string;
+  workplace?: string;
+  logo?: string;
   url: string;
   deadline: string;
   task: string;
@@ -62,8 +66,9 @@ export function cleanURL(s: string) {
       !["http:", "https:"].includes(u.protocol) ||
       u.username ||
       u.password ||
-      /token|secret|session|password|auth=|signature=|[?&]code=/i.test(
-        u.search + u.hash,
+      u.href.length > 2048 ||
+      /token|secret|session|password|auth=|signature=|[?&](?:code|email|key|access_key|api_key)=/i.test(
+        decodeURIComponent(u.search + u.hash),
       )
     )
       return "";
@@ -88,6 +93,8 @@ export type Result = {
   error?: string;
   duplicate?: string;
   draft?: Job;
+  review?:
+    "list" | "conflict" | "incomplete" | "changed" | "expired" | "closed";
   confirmation?: { suggestedId?: string };
   saved?: Job;
 };
@@ -96,6 +103,13 @@ const validPrefs = (p: Prefs) =>
   ["sv", "en"].includes(p.lang) &&
   ["night", "sea", "iris"].includes(p.theme) &&
   typeof p.notify === "boolean";
+export function validLogo(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= 12000 &&
+    /^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(value)
+  );
+}
 const validJob = (j: Job) =>
   j &&
   Object.entries(blank()).every(
@@ -104,6 +118,11 @@ const validJob = (j: Job) =>
       (typeof v !== "string" || String(j[k as keyof Job]).length < 30000),
   ) &&
   !!j.name.trim() &&
+  (j.employment === undefined ||
+    (typeof j.employment === "string" && j.employment.length <= 160)) &&
+  (j.workplace === undefined ||
+    (typeof j.workplace === "string" && j.workplace.length <= 80)) &&
+  (j.logo === undefined || validLogo(j.logo)) &&
   /^[\w-]{1,80}$/.test(j.id) &&
   Number.isSafeInteger(j.rev) &&
   j.rev >= 0 &&
@@ -167,8 +186,10 @@ export function apply(state: State, c: Command): Result {
   const j = { ...c.job, url: cleanURL(c.job.url) },
     prev = state.jobs.find((x) => x.id === j.id);
   if ((prev?.rev ?? 0) !== j.rev) return fail("conflict");
+  // Legacy backups may contain two URL variants. Both remain editable.
+  const key = j.url && j.url !== prev?.url && keyFor(j.url);
   const dupe =
-    j.url && state.jobs.find((x) => x.id !== j.id && x.url === j.url);
+    key && state.jobs.find((x) => x.id !== j.id && keyFor(x.url) === key);
   if (dupe) return { state, duplicate: dupe.id };
   if (prev?.s !== j.s)
     j.history = [

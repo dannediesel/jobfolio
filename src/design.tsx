@@ -9,7 +9,7 @@ import { Check, ChevronDown, MousePointer2, Globe2 } from "lucide-react";
 import { advance, ease, reveal, weights, type Cue } from "./introMotion";
 import { terrain } from "./terrain";
 import { logos } from "./marks";
-import type { Job, Prefs } from "./model";
+import { validLogo, type Job, type Prefs } from "./model";
 export type T = (sv: string, en: string) => string;
 export const languages =
   (p: Prefs): T =>
@@ -81,7 +81,9 @@ export function Company({ job }: { job: Job }) {
   ].indexOf(job.name);
   return (
     <div className="co">
-      {idx !== -1 ? (
+      {validLogo(job.logo) ? (
+        <img src={job.logo} alt="" className="employerMark" />
+      ) : idx !== -1 && document.body.dataset.page === "demo" ? (
         <svg
           viewBox="0 0 36 36"
           aria-hidden
