@@ -2,11 +2,12 @@
 
 Run `npm run check` first. The unit suite includes concurrent save attempts using fake-indexeddb. Synthetic listings cover arrays, nested graphs, missing fields and ambiguous data.
 
-Run `npx playwright install chromium --no-shell` and `npm run test:browser` to exercise the unpacked extension. The integration test opens the popup as an extension page and exercises its manual fallback. The actual toolbar gesture needs a separate manual check.
+Run `npx playwright install chromium --no-shell` and `npm run test:browser` to exercise the unpacked extension. The integration test opens the popup as an extension page and exercises its manual fallback. Playwright serves synthetic versions of six recruitment layouts from memory. Only the disposable test manifest gets fixture host access. The production manifest is checked for persistent host permissions before testing. The actual toolbar gesture needs a separate manual check.
 
 ## Release checklist
 
 - Load the same build into clean profiles of Chrome and Edge. Record the browser and OS versions.
+- Open an individual listing on each supported source. Compare the role, employer, work arrangement and deadline to the visible page. Check that results pages, expired ads and conflicting identifiers open a review form.
 - Click the toolbar action on a page with one JobPosting. Click again with a different tracking parameter. Verify one record.
 - Check multiple listings and a restricted page. Confirm that closing the draft leaves the board unchanged.
 - Create an unsolicited application. Change its stage by keyboard and by dragging. Restart and check history.

@@ -23,7 +23,10 @@ const ad = {
   validThrough: "2027-01-03",
 };
 const page = (x: unknown, u = url) =>
-  extract({ heading: "Fallback", blocks: [JSON.stringify(x)], url: u });
+  extract(
+    { heading: "Fallback", blocks: [JSON.stringify(x)], url: u },
+    "2026-12-18",
+  );
 const job = () => ({ ...blank(), url, name: "Company" });
 for (const [i, x] of [
   ad,
