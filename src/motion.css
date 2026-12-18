@@ -26,6 +26,8 @@ body {
 }
 .stage {
   --pos: 0;
+  --sun: 0;
+  --hint: 1;
   height: 100vh;
   position: sticky;
   overflow: hidden;
@@ -63,6 +65,15 @@ body {
 .dark .waves:after {
   background: linear-gradient(transparent, #141817);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .ridge,
+  .waves {
+    will-change: transform;
+  }
+  .rising {
+    will-change: transform, opacity;
+  }
+}
 .ridge {
   position: absolute;
   width: 110%;
@@ -98,9 +109,19 @@ body {
     var(--sun-b, #fc7655) 82%
   );
   box-shadow: 0 0 110px 34px var(--glow);
-  transform: translate(-50%, calc(-50% - 23vh * var(--pos)))
-    scale(calc(1 + 6 * var(--pos)));
-  opacity: clamp(0, 1 - var(--pos) * 1.62, 1);
+  transform: translate(-50%, calc(-50% - 10vh * var(--sun)))
+    scale(calc(1 + 1.7 * var(--sun)));
+  opacity: clamp(0, 1 - var(--sun) * 1.48, 1);
+  animation: sunrise 1.35s cubic-bezier(0.22, 0.62, 0.3, 1) backwards;
+}
+@keyframes sunrise {
+  from {
+    translate: 0 24px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+  }
 }
 .chapter {
   position: absolute;
@@ -109,13 +130,21 @@ body {
   width: 90%;
   top: 43%;
   text-align: center;
-  will-change: transform, opacity;
 }
 .chapter.first {
   top: 33%;
 }
-.chapter:not(.first) {
-  opacity: 0;
+.chapter [data-cue] {
+  opacity: var(--reveal, 1);
+  translate: 0 calc(var(--lift, 0) * clamp(26px, 5vh, 60px));
+  will-change: translate, opacity;
+}
+.chapter [data-cue="detail"] {
+  scale: calc(0.964 + 0.036 * var(--reveal, 1));
+  transform-origin: 50% 70%;
+}
+.chapter [data-cue="action"] {
+  translate: 0 calc(var(--lift, 0) * 18px);
 }
 .chapter h1 {
   font-size: min(10.3vw, 14.4vh, 166px);
@@ -218,7 +247,9 @@ body {
   height: 6px;
   border-radius: 8px;
   background: var(--light);
-  transition: height 0.25s;
+  transition:
+    height 0.52s cubic-bezier(0.22, 0.62, 0.3, 1),
+    background-color 0.42s ease;
 }
 .steps .current i {
   height: 21px;
@@ -228,14 +259,16 @@ body {
   position: absolute;
   bottom: 4.7%;
   left: 50%;
-  translate: -50% 0;
+  visibility: var(--hint-visibility, visible);
+  opacity: var(--hint);
+  translate: -50% calc((1 - var(--hint)) * 10px);
   display: grid;
   justify-items: center;
   gap: 4px;
   font-size: 14px;
 }
 .follow svg {
-  animation: bob 2s infinite ease-in-out;
+  animation: bob 3.2s 1.2s infinite ease-in-out;
 }
 @keyframes bob {
   50% {
@@ -393,7 +426,7 @@ body {
   .follow svg {
     animation: none;
   }
-  .chapter {
+  .chapter [data-cue] {
     will-change: auto;
   }
 }
@@ -584,10 +617,22 @@ body[data-page="popup"] .capture,
   transform: translateY(-2px);
 }
 .chapter.first h1 {
-  animation: appear 0.74s cubic-bezier(0.16, 0.76, 0.22, 1) both;
+  animation: intro-in 1.05s 0.08s cubic-bezier(0.22, 0.62, 0.3, 1) backwards;
 }
 .chapter.first p {
-  animation: appear 0.8s 0.08s cubic-bezier(0.16, 0.76, 0.22, 1) both;
+  animation: intro-in 1s 0.32s cubic-bezier(0.22, 0.62, 0.3, 1) backwards;
+}
+.stage .paper {
+  animation: intro-in 0.52s cubic-bezier(0.22, 0.62, 0.3, 1) backwards;
+}
+.stage .paper .confirm {
+  animation: intro-in 0.5s 0.1s ease-out backwards;
+}
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 @keyframes appear {
   from {
@@ -646,6 +691,7 @@ html:has(.story) {
   inset: 0 0 auto;
   pointer-events: none;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 .snap:nth-child(2) {
   top: 100vh;

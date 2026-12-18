@@ -1,5 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Check, ChevronDown, MousePointer2, Globe2 } from "lucide-react";
+import { advance, ease, reveal, weights, type Cue } from "./introMotion";
 import { terrain } from "./terrain";
 import { logos } from "./marks";
 import type { Job, Prefs } from "./model";
@@ -218,55 +225,90 @@ export function Intro({
     [tried, tryIt] = useState(false),
     stage = useRef<HTMLDivElement>(null);
   function jump(i: number) {
+    // The sticky stage animates the change, independent of browser scroll speed.
     window.scrollTo({
-      top:
-        Math.max(0, Math.min(2, i)) *
-        (stage.current!.parentElement!.offsetHeight / 3),
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
+      top: Math.max(0, Math.min(2, i)) * stage.current!.offsetHeight,
+      behavior: "instant",
     });
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = stage.current!,
       reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let raf = 0;
+    const chapters = Array.from(
+      el.querySelectorAll<HTMLElement>(".chapter"),
+      (node) => ({
+        node,
+        parts: Array.from(node.querySelectorAll<HTMLElement>("[data-cue]")),
+      }),
+    );
+    const position = () =>
+      Math.min(2, Math.max(0, scrollY / Math.max(1, el.offsetHeight)));
+    let current = weights(Math.round(position()));
+    let frame = 0,
+      previousTime = 0,
+      selected = -1;
     function paint() {
-      const x = Math.min(
-          2,
-          Math.max(0, scrollY / (el.parentElement!.offsetHeight / 3)),
-        ),
-        v = reduced.matches ? Math.round(x) : x;
-      set(Math.round(x));
-      el.style.setProperty("--pos", String(v));
-      el.querySelectorAll<HTMLElement>(".chapter").forEach((node, i) => {
-        const r = Math.max(-1, Math.min(1, i - v));
-        node.style.opacity = String(
-          Math.max(0, 1 - 2.0 * Math.max(0, Math.abs(r) - 0.1)),
-        );
-        node.style.transform =
-          "translate3d(0," + r * 24 + "vh,0) scale(" + (1 - r * 0.16) + ")";
-        node.inert = i !== Math.round(x);
+      const activeIndex = current.indexOf(Math.max(...current));
+      if (activeIndex !== selected) {
+        selected = activeIndex;
+        set(selected);
+      }
+      const [first, middle, last] = current.map(ease);
+      const landscape = (middle + 2 * last) / (first + middle + last);
+      el.style.setProperty("--pos", String(landscape));
+      el.style.setProperty("--sun", String(ease(1 - current[0])));
+      const hint = reveal("action", current[selected]);
+      el.style.setProperty("--hint", String(hint));
+      el.style.setProperty(
+        "--hint-visibility",
+        hint > 0.02 ? "visible" : "hidden",
+      );
+      chapters.forEach(({ node, parts }, i) => {
+        const weight = current[i];
+        node.inert = weight < 0.74;
+        const visible = reveal("title", weight) > 0;
+        node.style.visibility = visible ? "visible" : "hidden";
+        if (!visible) return;
+        const direction = Math.sign(i - landscape);
+        for (const part of parts) {
+          const value = reveal(part.dataset.cue as Cue, weight);
+          part.style.setProperty("--reveal", String(value));
+          part.style.setProperty("--lift", String(direction * (1 - value)));
+        }
       });
     }
+    function tick(now: number) {
+      frame = 0;
+      const x = position();
+      const target = weights(reduced.matches ? Math.round(x) : x);
+      current = reduced.matches
+        ? target
+        : advance(current, target, Math.max(0, now - previousTime));
+      previousTime = now;
+      paint();
+      if (current !== target) frame = requestAnimationFrame(tick);
+    }
     function draw() {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(paint);
+      if (frame) return;
+      previousTime = performance.now();
+      frame = requestAnimationFrame(tick);
     }
     function key(e: KeyboardEvent) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (["ArrowDown", "ArrowUp"].includes(e.key)) {
         e.preventDefault();
-        jump(
-          Math.round(scrollY / innerHeight) + (e.key === "ArrowDown" ? 1 : -1),
-        );
+        if (!e.repeat)
+          jump(Math.round(position()) + (e.key === "ArrowDown" ? 1 : -1));
       }
     }
     paint();
+    reduced.addEventListener("change", draw);
     window.addEventListener("keydown", key);
     window.addEventListener("scroll", draw, { passive: true });
     window.addEventListener("resize", draw);
     return () => {
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(frame);
+      reduced.removeEventListener("change", draw);
       window.removeEventListener("scroll", draw);
       window.removeEventListener("resize", draw);
       window.removeEventListener("keydown", key);
@@ -293,12 +335,12 @@ export function Intro({
         </div>
         {waves}
         <section className="chapter first">
-          <h1>
+          <h1 data-cue="title">
             {t("Ett jobb", "One job")}
             <br />
             <em>{t("i taget.", "at a time.")}</em>
           </h1>
-          <p>
+          <p data-cue="copy">
             {t(
               "Samla annonser, följ dina ansökningar och se vad som väntar härnäst.",
               "Save jobs, track applications and see what comes next.",
@@ -307,19 +349,19 @@ export function Intro({
         </section>
         <section className="chapter second">
           <div>
-            <h2>
+            <h2 data-cue="title">
               {t("En annons.", "One listing.")}
               <br />
               <em>{t("Ett klick.", "One click.")}</em>
             </h2>
-            <p>
+            <p data-cue="copy">
               {t(
                 "Fäst Jobfolio i verktygsfältet. Klicka på ikonen när du hittar ett jobb du gillar. Om något saknas får du fylla i det själv.",
                 "Pin Jobfolio to your toolbar. Click its icon on a job you like. You can fill in any missing details.",
               )}
             </p>
           </div>
-          <div className="sample">
+          <div className="sample" data-cue="detail">
             <div className="browserline">
               <i />
               <i />
@@ -333,7 +375,7 @@ export function Intro({
               </button>
             </div>
             {tried ? (
-              <div className="paper object">
+              <div className="paper" key="saved">
                 <span className="confirm">
                   <Check size={19} />
                   {t("Annons sparad", "Job saved")}
@@ -350,7 +392,7 @@ export function Intro({
                 </div>
               </div>
             ) : (
-              <div className="paper object">
+              <div className="paper" key="listing">
                 <span className="small">Linje · Linköping</span>
                 <h3>Frontend Engineer</h3>
                 <div className="skeleton" />
@@ -363,10 +405,10 @@ export function Intro({
           </div>
         </section>
         <section className="chapter last">
-          <h2>
+          <h2 data-cue="title">
             {t("Din egen", "Make it")} <em>{t("rytm.", "yours.")}</em>
           </h2>
-          <p>
+          <p data-cue="copy">
             {demo
               ? t(
                   "Utforska med exempeldata. Allt återställs när du laddar om sidan.",
@@ -377,8 +419,10 @@ export function Intro({
                   "Your jobs stay in this browser. You can change themes anytime.",
                 )}
           </p>
-          <Themes p={p} pick={pick} />
-          <button className="primary start" onClick={enter}>
+          <div data-cue="detail">
+            <Themes p={p} pick={pick} />
+          </div>
+          <button data-cue="action" className="primary start" onClick={enter}>
             {demo
               ? t("Öppna demon", "Open demo")
               : t("Öppna Jobfolio", "Open Jobfolio")}
@@ -395,6 +439,7 @@ export function Intro({
                   t("Välj tema", "Choose theme"),
                 ][n]
               }
+              aria-current={active === n ? "step" : undefined}
               className={active === n ? "current" : ""}
               onClick={() => jump(n)}
             >
