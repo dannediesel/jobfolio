@@ -1,5 +1,5 @@
 import { transact } from "./storage";
-import { readPage, extract } from "./capture";
+import { readPage, extract, matchConfirmation } from "./capture";
 import { blank, due, type Command, type Result } from "./model";
 const dashboard = () =>
   chrome.tabs.create({ url: chrome.runtime.getURL("index.html") });
@@ -20,6 +20,12 @@ async function run(c: Command): Promise<Result> {
   }
   if (!page || page.url !== c.url) return { state, draft: blank() };
   const { job, auto } = extract(page);
+  if (page.confirmed) {
+    const match = matchConfirmation(state.jobs, page.url, job);
+    if (match && (match.archived || match.s !== 0))
+      return { state, duplicate: match.id };
+    return { state, draft: job, confirmation: { suggestedId: match?.id } };
+  }
   if (!auto) return { state, draft: job };
   return transact({ kind: "save", job });
 }

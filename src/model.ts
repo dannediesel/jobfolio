@@ -88,6 +88,7 @@ export type Result = {
   error?: string;
   duplicate?: string;
   draft?: Job;
+  confirmation?: { suggestedId?: string };
   saved?: Job;
 };
 const validPrefs = (p: Prefs) =>
@@ -189,7 +190,32 @@ export function apply(state: State, c: Command): Result {
   };
 }
 export function due(j: Job) {
-  return !j.archived && j.s !== 4 && j.task && j.date
+  return !j.archived && j.s !== 4 && j.date
     ? new Date(j.date + "T" + (j.time || "09:00")).getTime()
     : 0;
+}
+
+// Empty task means "follow the stage", including records exported by 0.1.0.
+// Only user text is persisted so a language change never rewrites an application.
+export function nextStep(j: Job, t: (sv: string, en: string) => string) {
+  if (j.s !== 4 && j.task.trim()) return j.task.trim();
+  return [
+    t("Skicka din ansökan", "Send your application"),
+    t("Väntar på svar", "Waiting for a response"),
+    t("Förbered dig inför intervjun", "Prepare for your interview"),
+    t("Ta ställning till erbjudandet", "Review the offer"),
+    t("Inga fler steg", "No further steps"),
+  ][j.s];
+}
+
+export function changeStage(j: Job, s: number): Job {
+  if (s === j.s) return j;
+  // A reminder for the old automatic step should not follow the new step.
+  if (!j.task.trim()) return { ...j, s, date: "", time: "" };
+  return { ...j, s };
+}
+
+export function completeStep(j: Job): Job {
+  const submitted = j.s === 0 && !j.task.trim();
+  return { ...j, task: "", date: "", time: "", s: submitted ? 1 : j.s };
 }

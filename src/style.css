@@ -1192,3 +1192,30 @@ body:not(.dark):not([data-tone="3"]) .check:hover {
 .ridge2 {
   stroke: var(--near, var(--lineart));
 }
+
+.next .trim {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.next .when:empty {
+  display: none;
+}
+.panel .stepHead h3 {
+  margin: 0;
+}
+.stepField {
+  margin-top: 6px;
+}
+.stepSummary {
+  margin: 8px 0 14px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.markSent {
+  color: var(--hot);
+}
+.capture .field select {
+  max-width: 100%;
+  background-color: var(--paper);
+}

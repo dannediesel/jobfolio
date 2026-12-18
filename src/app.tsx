@@ -38,6 +38,9 @@ import {
 } from "./design";
 import {
   apply,
+  changeStage,
+  completeStep,
+  nextStep,
   blank,
   cleanURL,
   day,
@@ -71,18 +74,11 @@ function examples(t: T) {
       "Nordform",
       t("Frontendutvecklare", "Frontend Developer"),
       2,
-      t("Förbered intervjun", "Prepare for interview"),
+      "",
       0,
       "10:00",
     ],
-    [
-      "Luma",
-      "Software Engineer",
-      0,
-      t("Skicka ansökan", "Send application"),
-      0,
-      "16:00",
-    ],
+    ["Luma", "Software Engineer", 0, "", 0, "16:00"],
     [
       "Forma",
       t("Produktutvecklare", "Product Developer"),
@@ -107,14 +103,7 @@ function examples(t: T) {
       5,
       "11:00",
     ],
-    [
-      "Klint",
-      t("Backendutvecklare", "Backend Developer"),
-      3,
-      t("Svara på erbjudandet", "Respond to offer"),
-      10,
-      "15:00",
-    ],
+    ["Klint", t("Backendutvecklare", "Backend Developer"), 3, "", 10, "15:00"],
     ["Vektor", "", 1, "", 0, ""],
     ["Ateljé", "UX Engineer", 4, "", 0, ""],
   ];
@@ -124,7 +113,7 @@ function examples(t: T) {
     role,
     s,
     task,
-    date: task ? toDay(i) : "",
+    date: time ? toDay(i) : "",
     time,
     city: "Linköping",
     rev: 1,
@@ -158,7 +147,7 @@ function App() {
     [toast, ping] = useState<Toast>(),
     [edit, editing] = useState<Job>(),
     [prefs, settings] = useState(false),
-    [receipt, show] = useState<Result>(),
+    [receipt, show] = useState<Result & { previous?: Job }>(),
     [flash, setFlash] = useState(false);
   const p = state.prefs,
     t = languages(p),
@@ -242,7 +231,8 @@ function App() {
             tab: tab.id!,
             url: tab.url || "",
           });
-          if (r?.draft) editing(r.draft);
+          if (r?.confirmation) show(r);
+          else if (r?.draft) editing(r.draft);
           else if (r) show(r);
         } catch {
           error("Jobfolio · Try again");
@@ -381,7 +371,7 @@ function App() {
   const deadlines = jobs.filter(
     (j) => j.s === 0 && j.deadline && j.deadline !== j.date,
   );
-  const due = jobs.filter((j) => j.s !== 4 && j.task && j.date).sort(byDate),
+  const due = jobs.filter((j) => j.s !== 4 && j.date).sort(byDate),
     now = due.filter((j) => j.date <= today);
   const undoSave = async (j: Job) => {
     const r = await send({ kind: "remove", id: j.id, rev: j.rev });
@@ -420,30 +410,9 @@ function App() {
   }
   function move(j: Job, s: number) {
     if (s === j.s) return;
-    const submitted =
-      j.s === 0 &&
-      [
-        t("Skicka ansökan", "Send application"),
-        "Skicka ansökan",
-        "Send application",
-      ].includes(j.task);
-    void save({
-      ...j,
-      s,
-      ...(submitted ? { task: "", date: "", time: "" } : {}),
-    });
+    void save(changeStage(j, s));
   }
-  const complete = (j: Job) =>
-    save({
-      ...j,
-      task: "",
-      date: "",
-      time: "",
-      s:
-        j.s === 0 && ["Skicka ansökan", "Send application"].includes(j.task)
-          ? 1
-          : j.s,
-    });
+  const complete = (j: Job) => save(completeStep(j));
   const task = (j: Job) => (
     <div className="task" key={j.id}>
       <button
@@ -454,7 +423,7 @@ function App() {
         <Check size={15} />
       </button>
       <button className="tasktext" onClick={() => editing(j)}>
-        <span className="tasktitle">{j.task}</span>
+        <span className="tasktitle">{nextStep(j, t)}</span>
         <span className="sep">·</span>
         <span className="companyHint">{j.name}</span>
         <span className={"mono " + (j.date < today ? "hot" : "")}>
@@ -468,18 +437,13 @@ function App() {
   const todayLabel = t("Idag", "Today");
   function next(j: Job) {
     const deadline =
-      j.s === 0 && j.deadline && (!j.date || j.deadline < j.date);
+      j.s === 0 && j.deadline && (!j.date || j.deadline <= j.date);
     const date = deadline ? j.deadline : j.s === 4 ? "" : j.date;
     return (
       <div className="next">
-        <span className="trim">
-          {deadline
-            ? t("Sök senast", "Apply by")
-            : j.s === 4
-              ? "–"
-              : j.task || "–"}
-        </span>
+        <span className="trim">{nextStep(j, t)}</span>
         <span className={"when " + (date && date <= today ? "hot" : "")}>
+          {deadline && t("Sök senast ", "Apply by ")}
           {date === today ? todayLabel : format(date)}
         </span>
       </div>
@@ -516,6 +480,19 @@ function App() {
     const r = await send({ kind: "save", job: sample(t) });
     if (r) show(r);
   };
+  async function markApplied(job: Job) {
+    if (job.s !== 0 || job.archived) return;
+    const r = await send({ kind: "save", job: changeStage(job, 1) });
+    if (r?.saved) show({ ...r, previous: job });
+  }
+  async function undoReceipt(job: Job) {
+    if (!receipt?.previous) return undoSave(job);
+    const r = await send({
+      kind: "save",
+      job: { ...receipt.previous, rev: job.rev },
+    });
+    if (r?.saved) show({ state: r.state, duplicate: r.saved.id });
+  }
   const j =
     receipt?.saved || state.jobs.find((x) => x.id === receipt?.duplicate);
   const result = j && (
@@ -530,9 +507,11 @@ function App() {
       </div>
       <div className="confirm">
         <Check size={16} />
-        {receipt?.duplicate
-          ? t("Redan sparad", "Already saved")
-          : t("Annons sparad", "Job saved")}
+        {receipt?.previous
+          ? t("Markerad som skickad", "Marked as applied")
+          : receipt?.duplicate
+            ? t("Redan sparad", "Already saved")
+            : t("Annons sparad", "Job saved")}
       </div>
       <h2>{role(j)}</h2>
       <p className="small">
@@ -543,11 +522,24 @@ function App() {
       <div className="cluster small">
         <Ring s={j.s} />
         {ss[j.s]}
-        <span className="push">{format(j.deadline)}</span>
+        {j.s === 0 && j.deadline && (
+          <span className="push">
+            {t("Sök senast ", "Apply by ")}
+            {format(j.deadline)}
+          </span>
+        )}
       </div>
+      <p className="stepSummary" aria-live="polite">
+        {nextStep(j, t)}
+      </p>
+      {j.s === 0 && !j.archived && (
+        <button className="link markSent" onClick={() => markApplied(j)}>
+          {t("Markera som skickad", "Mark as applied")}
+        </button>
+      )}
       <div className="foot">
         {!receipt?.duplicate && (
-          <button className="link" onClick={() => undoSave(j)}>
+          <button className="link" onClick={() => undoReceipt(j)}>
             {t("Ångra", "Undo")}
           </button>
         )}
@@ -579,7 +571,21 @@ function App() {
   if (popup)
     return (
       <div className="capture">
-        {form || result || err}
+        {receipt?.confirmation && receipt.draft ? (
+          <Confirmation
+            t={t}
+            jobs={jobs.filter((j) => j.s === 0)}
+            suggestedId={receipt.confirmation.suggestedId}
+            mark={markApplied}
+            create={() => {
+              editing(receipt.draft);
+              show(undefined);
+            }}
+            err={err}
+          />
+        ) : (
+          form || result || err
+        )}
         {!form && (
           <button className="link boardlink" onClick={() => openBoard()}>
             {t("Översikt", "Overview")}
@@ -1125,6 +1131,71 @@ function Stats({ jobs, t }: { jobs: Job[]; t: T }) {
     </section>
   );
 }
+function Confirmation({
+  t,
+  jobs,
+  suggestedId,
+  mark,
+  create,
+  err,
+}: {
+  t: T;
+  jobs: Job[];
+  suggestedId?: string;
+  mark: (job: Job) => Promise<void>;
+  create: () => void;
+  err: string;
+}) {
+  const [id, select] = useState(suggestedId || "");
+  const selected = jobs.find((j) => j.id === id);
+  return (
+    <>
+      <Brand />
+      <p className="confirm">
+        {t("Ansökan verkar vara skickad", "Application appears submitted")}
+      </p>
+      {jobs.length > 0 && (
+        <>
+          <label className="field">
+            {t("Vilket jobb gäller det?", "Which job did you apply for?")}
+            <select value={id} onChange={(e) => select(e.target.value)}>
+              <option value="">
+                {t("Välj sparat jobb", "Choose a saved job")}
+              </option>
+              {jobs.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.name} ·{" "}
+                  {j.role || t("Spontanansökan", "Unsolicited application")}
+                  {j.city && " · " + j.city}
+                </option>
+              ))}
+            </select>
+          </label>
+          {selected && (
+            <p className="stepSummary">
+              {nextStep(changeStage(selected, 1), t)}
+            </p>
+          )}
+          <button
+            className="primary"
+            disabled={!selected}
+            onClick={() => selected && mark(selected)}
+          >
+            {t("Markera som skickad", "Mark as applied")}
+          </button>
+        </>
+      )}
+      <button
+        className={jobs.length ? "link boardlink" : "primary"}
+        onClick={create}
+      >
+        {t("Lägg till ny ansökan", "Add new application")}
+      </button>
+      {err && <p role="alert">{err}</p>}
+    </>
+  );
+}
+
 function Editor({
   job,
   t,
@@ -1146,6 +1217,7 @@ function Editor({
 }) {
   const [j, set] = useState(job),
     [basic, show] = useState(!job.rev),
+    [typingStep, focusStep] = useState(false),
     [pending, wait] = useState(false),
     [error, invalid] = useState("");
   const update = (patch: Partial<Job>) => {
@@ -1153,8 +1225,7 @@ function Editor({
     invalid("");
   };
   function field(
-    key:
-      "name" | "role" | "city" | "url" | "date" | "time" | "task" | "deadline",
+    key: "name" | "role" | "city" | "url" | "date" | "time" | "deadline",
     label: string,
     type = "text",
     ph = "",
@@ -1204,8 +1275,7 @@ function Editor({
       name: j.name.trim(),
       role: j.role.trim(),
       task: j.task.trim(),
-      date: j.task.trim() ? j.date || (j.time ? today : "") : "",
-      time: j.task.trim() ? j.time : "",
+      date: j.date || (j.time ? today : ""),
     });
     wait(false);
   }
@@ -1272,38 +1342,69 @@ function Editor({
           </details>
         </>
       )}
-      {!popup && (
+      <label className="field">
+        Status
+        <select
+          value={j.s}
+          onChange={(e) => update(changeStage(j, +e.target.value))}
+        >
+          {stages(t).map((s, i) => (
+            <option value={i} key={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+      </label>
+      {popup ? (
+        <p className="stepSummary" aria-live="polite">
+          {nextStep(j, t)}
+        </p>
+      ) : (
         <>
-          <label className="field">
-            Status
-            <select
-              value={j.s}
-              onChange={(e) => update({ s: +e.target.value })}
-            >
-              {stages(t).map((s, i) => (
-                <option value={i} key={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </label>
-          {!basic && j.deadline && (
+          {!basic && j.s === 0 && j.deadline && (
             <p className="small">
               {t("Sök senast", "Apply by")} · {format(j.deadline)}
             </p>
           )}
           <div className="divider" />
-          <h3>{t("Nästa steg", "Next step")}</h3>
-          {field(
-            "task",
-            t("Uppgift", "Task"),
-            "text",
-            t("Till exempel följa upp", "For example, follow up"),
-          )}
-          <div className="pair">
-            {field("date", t("Datum", "Date"), "date")}
-            {field("time", t("Tid", "Time"), "time")}
+          <div className="dialogtop stepHead">
+            <h3>{t("Nästa steg", "Next step")}</h3>
+            {j.s !== 4 &&
+              (j.task.trim() ? (
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => update({ task: "" })}
+                >
+                  {t("Återställ förslag", "Reset suggestion")}
+                </button>
+              ) : (
+                <span className="small">{t("Automatiskt", "Automatic")}</span>
+              ))}
           </div>
+          {j.s === 4 ? (
+            <p className="small" role="status">
+              {nextStep(j, t)}
+            </p>
+          ) : (
+            <>
+              <label className="field stepField">
+                <input
+                  aria-label={t("Uppgift", "Task")}
+                  maxLength={200}
+                  value={typingStep ? j.task : nextStep(j, t)}
+                  placeholder={nextStep({ ...j, task: "" }, t)}
+                  onFocus={() => focusStep(true)}
+                  onBlur={() => focusStep(false)}
+                  onChange={(e) => update({ task: e.target.value })}
+                />
+              </label>
+              <div className="pair">
+                {field("date", t("Datum", "Date"), "date")}
+                {field("time", t("Tid", "Time"), "time")}
+              </div>
+            </>
+          )}
           <label className="field">
             {t("Anteckningar", "Notes")}
             <textarea
