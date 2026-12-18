@@ -35,10 +35,44 @@ try {
   await p.goto(base + "welcome.html");
   await p.getByRole("heading", { name: "Ett jobb i taget." }).waitFor();
   await shot(p, "intro");
+  const settled = async (chapter) => {
+    await p.waitForFunction((name) => {
+      const current = document.querySelector(".chapter." + name);
+      return (
+        current &&
+        !current.inert &&
+        [...current.querySelectorAll("[data-cue]")].every(
+          (part) => getComputedStyle(part).opacity === "1",
+        )
+      );
+    }, chapter);
+  };
+  await settled("first");
+  await p.mouse.wheel(0, 900);
+  await settled("second");
+  await p.keyboard.press("ArrowUp");
+  await settled("first");
+  await p.getByRole("button", { name: "Välj tema", exact: true }).click();
+  await settled("last");
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.keyboard.press("ArrowUp");
+  await settled("second");
+  assert.equal(
+    await p
+      .locator(".stage")
+      .evaluate((el) => el.getAnimations({ subtree: true }).length),
+    0,
+  );
+  await p.keyboard.press("ArrowUp");
+  await settled("first");
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  console.log("Wheel, keyboard, direct navigation and reduced motion passed");
   await p.getByText("Se hur det fungerar").click();
+  await settled("second");
   await p.getByRole("button", { name: "Prova att spara" }).click();
   await shot(p, "save");
   await p.getByText("Fortsätt").click();
+  await settled("last");
   await p.getByText("Öppna Jobfolio").waitFor();
   await shot(p, "themes");
   await p.getByRole("button", { name: "Öppna Jobfolio" }).click();
