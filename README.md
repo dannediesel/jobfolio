@@ -14,7 +14,7 @@ npm ci
 npm run check
 ```
 
-Open `preview/Jobfolio.html` to try the onboarding, popup simulation and dashboard without installing anything.
+Open `preview/Jobfolio.html` to try the onboarding, popup simulation and dashboard without installing anything. Choose **Try extension** and use **Try a scenario** to simulate another link to the same job, incomplete fields or an application receipt.
 
 To use the real extension, visit `chrome://extensions` or `edge://extensions`, enable developer mode and choose **Load unpacked**. Select the generated `dist` directory. Pin the Jobfolio icon.
 
@@ -26,6 +26,22 @@ To use the real extension, visit `chrome://extensions` or `edge://extensions`, e
 4. After applying, click Jobfolio on the confirmation page. When it recognizes a Swedish or English confirmation, check the selected job or pick a saved one and click **Mark as applied**. You can also add a new application or mark a job directly from the listing receipt. Jobfolio never submits an application.
 5. Give a step a date to put it on the calendar. A new stage clears the old automatic step's reminder. Custom tasks keep their dates. Closing an application pauses reminders.
 6. Switch between Swedish and English, or choose Midnight, Archipelago or Iris in settings. Export a JSON backup before removing the extension.
+
+## How capture works in 0.2.0
+
+A click reads the active tab. One structured JobPosting with an employer, role and consistent detail URL can be saved immediately. The popup displays the source, location, employment type, work arrangement and closing date when available. Jobs already saved retain notes, stage and edits. Uncertain pages open a draft. Closing the draft leaves storage untouched.
+
+| Source | Duplicate identity | Examples of review hints |
+| --- | --- | --- |
+| LinkedIn | Numeric job ID across localized links | Employer, role, city and employment type |
+| Indeed | Job key on a detail page | Company, title, location and working hours |
+| Platsbanken | Numeric ad ID | Municipality, working hours, employment, placement and deadline |
+| Teamtailor | Tenant hostname and job ID | Title, employer and labeled job details |
+| Greenhouse | Region, employer board and job ID | Page title and location |
+| Lever | Host, employer and posting ID | Role, city, commitment and work arrangement |
+| Other career sites | Normalized URL | Structured data, heading and selected microdata |
+
+The six adapters target common public detail pages. Browser tests use synthetic examples. Login-only variants, custom domains, redesigned pages and embedded listings can need manual input. Search results and expired listings should be reviewed. A missing year is only inferred when the displayed day and month agree with an explicit relative date. A logo appears if an already loaded company image can be copied locally.
 
 ## Design
 
@@ -40,7 +56,7 @@ The introduction uses three layers of procedurally drawn contours. Scrolling mov
 
 ## Known limits
 
-No cloud sync, account or telemetry. A profile holds its own copy. Import requires an empty board and accepts backups up to 8 MB. Notifications depend on browser availability. A stable URL identifies duplicates, so different sites advertising the same vacancy can still produce separate cards. Only structured job listings are candidates for automatic capture. Browser store distribution is pending.
+No cloud sync, account or telemetry. A profile holds its own copy. Import requires an empty board and accepts backups up to 8 MB. Notifications depend on browser availability. A job listed on two different platforms can still produce separate cards. Existing cards keep their original data until edited. Only structured job listings are candidates for automatic capture. Browser store distribution is pending.
 
 ## License
 
