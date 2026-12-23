@@ -1,3 +1,4 @@
+import { Match, fromTab } from "./match";
 import { extract, matchConfirmation } from "./capture";
 import { identify, keyFor } from "./sources";
 import { createRoot } from "react-dom/client";
@@ -365,7 +366,9 @@ function App() {
       history.replaceState(null, "", location.pathname);
     }
   }, [ready]);
-  const [view, setView] = useState(0),
+  const [view, setView] = useState(
+      new URLSearchParams(location.search).has("match") ? 3 : 0,
+    ),
     [board, setBoard] = useState(false),
     [q, query] = useState(""),
     [filter, filterBy] = useState(-1),
@@ -699,6 +702,20 @@ function App() {
     return (
       <div className="capture">
         {confirmation || form || result || err}
+        {!confirmation && !demo && (
+          <button
+            className="match-now"
+            onClick={() =>
+              fromTab().catch(() =>
+                chrome.tabs.create({
+                  url: chrome.runtime.getURL("index.html?match=manual"),
+                }),
+              )
+            }
+          >
+            {t("Matcha mot CV", "Match CV")} ↗
+          </button>
+        )}
         {!form && (
           <button className="link boardlink" onClick={() => openBoard()}>
             {t("Översikt", "Overview")}
@@ -717,6 +734,7 @@ function App() {
               t("Översikt", "Overview"),
               t("Kalender", "Calendar"),
               t("Statistik", "Statistics"),
+              ...(!demo ? ["CV-match"] : []),
             ].map((s, i) => (
               <button
                 key={i}
@@ -771,7 +789,9 @@ function App() {
         key={view}
         onAnimationEnd={() => setFlash(false)}
       >
-        {view === 0 ? (
+        {view === 3 ? (
+          <Match t={t} />
+        ) : view === 0 ? (
           <>
             <section className="hero">
               <div className="day">

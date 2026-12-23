@@ -11,3 +11,8 @@ The alarms permission supports scheduled checks. Notifications require a separat
 Archiving hides a record. Deleting removes it from the active database. Exported JSON contains readable personal information and is outside the extension's control. Keep backups private. Export before uninstalling or moving profiles.
 
 The offline preview uses temporary example data and has no access to the extension database.
+
+## CV matching in 0.3.0
+When you click Match CV, Jobfolio takes the current selection or up to 20,000 characters of visible text from the main job article. It hands that text to the comparison tab via extension session storage. The entry is removed on receipt. Unread entries may remain until the browser session ends. Review the text and remove unrelated details. Paste the ad manually if the page cannot be read. The usual save-on-click behavior of the toolbar still applies.
+
+The CV and matching results are processed on the device. Save CV locally stores extracted text, not the original PDF, in this browser profile's extension local storage until deleted. This text is not encrypted separately. Local CV text is excluded from Jobfolio board backups. Remember to close other open comparison tabs after deleting it. The bundled E5 model runs in a short-lived worker. No accounts, telemetry, external AI requests or separate model installation.

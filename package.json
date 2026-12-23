@@ -1,6 +1,6 @@
 {
   "name": "jobfolio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -11,7 +11,10 @@
     "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
+    "@huggingface/tokenizers": "0.3.0",
     "lucide-react": "0.545.0",
+    "onnxruntime-web": "1.22.0",
+    "pdfjs-dist": "5.4.624",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
