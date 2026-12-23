@@ -69,7 +69,8 @@ self.onmessage = async (e) => {
     };
     const items = [];
     for (const text of cv) items.push(await embed("passage: " + text));
-    const rankings = [];
+    const rankings = [],
+      similarities = [];
     for (const text of ad) {
       const v = await embed("query: " + text);
       const pairs = items
@@ -78,9 +79,10 @@ self.onmessage = async (e) => {
           value: w.reduce((r, x, i) => r + x * v[i], 0),
         }))
         .sort((a, b) => b.value - a.value);
+      similarities.push(pairs[0].value);
       rankings.push(pairs.map((p) => p.index));
     }
-    postMessage({ rankings });
+    postMessage({ rankings, similarities });
   } catch (e) {
     postMessage({ error: String(e?.message || "inference") });
   }

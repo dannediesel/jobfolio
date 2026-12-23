@@ -222,3 +222,221 @@ body.dark .evidence div + div small {
     gap: 4px;
   }
 }
+.finder {
+  max-width: 980px;
+  margin: auto;
+}
+.f-sub,
+.f-summary p,
+.f-card small,
+.f-meta,
+.f-privacy {
+  color: var(--muted);
+}
+.f-sub {
+  max-width: 680px;
+  font-size: 17px;
+}
+.f-start {
+  margin: 28px 0 22px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--raised);
+  border: 1px solid var(--rule);
+}
+.f-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.f-filters label {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.f-filters select {
+  display: block;
+  color: var(--fg);
+  margin-top: 7px;
+  background: var(--paper);
+  font-size: 16px;
+}
+.f-drop {
+  width: 100%;
+  background: var(--paper);
+  border: 1px dashed var(--light);
+  border-radius: 14px;
+  min-height: 180px;
+  flex-direction: column;
+  white-space: normal;
+}
+.f-drop svg,
+.f-why,
+.f-card a:not(.primary):hover,
+.f-progress svg {
+  color: var(--hot);
+}
+.f-drop b {
+  font-size: 19px;
+}
+.f-drop:hover {
+  background: var(--wash);
+  border-color: var(--hot);
+}
+.f-drop span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.f-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+.f-row .link,
+.f-card .link {
+  font-size: 14px;
+  color: var(--fg);
+}
+.f-row .link:hover,
+.f-card .link:hover {
+  text-decoration: underline;
+}
+.f-row .primary,
+.f-progress button {
+  margin-left: auto;
+}
+.f-name {
+  font-weight: bold;
+  max-width: 100%;
+  min-width: 0;
+}
+.f-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.f-privacy {
+  font-size: 14px;
+  margin-top: 18px;
+}
+.f-privacy span {
+  flex: 1 1 350px;
+}
+.f-start textarea {
+  margin-top: 12px;
+  height: 235px;
+}
+.f-summary {
+  margin: 32px 0 18px;
+}
+.f-summary h2 {
+  font-size: 34px;
+  margin-bottom: 7px;
+}
+.f-summary p,
+.f-meta,
+.f-why {
+  font-size: 15px;
+}
+.f-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 25px;
+  border-top: 1px solid var(--rule);
+  padding: 24px 0;
+  overflow-wrap: anywhere;
+}
+.f-card h3 {
+  margin: 7px 0 10px;
+  font:
+    600 21px/1.26 DM,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.f-details {
+  flex: 1;
+  min-width: 0;
+}
+.f-details a {
+  color: inherit;
+  text-decoration: none;
+}
+.f-card details {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.f-card summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.f-card details b {
+  display: block;
+  margin: 14px 0 4px;
+  color: var(--fg);
+}
+.f-actions {
+  display: grid;
+  gap: 13px;
+  text-align: center;
+  min-width: 165px;
+}
+.f-actions a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.finder [role="alert"] {
+  color: var(--hot);
+  margin-top: 12px;
+}
+@media (max-width: 680px) {
+  .f-filters {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .f-start {
+    padding: 16px;
+  }
+  .f-card {
+    display: block;
+  }
+  .f-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .f-actions a {
+    font-size: 14px;
+  }
+  .f-card h3 {
+    font-size: 19px;
+  }
+  .finder h1 {
+    font-size: 38px;
+  }
+  .finder {
+    padding-top: 30px;
+  }
+  .f-row .primary {
+    margin-left: 0;
+  }
+  nav {
+    gap: 15px;
+    justify-content: space-between;
+  }
+  nav button {
+    font-size: 14px;
+  }
+}
+.f-remote {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 16px;
+}

@@ -32,7 +32,7 @@ export async function fromTab() {
   });
   await chrome.tabs.create({ url: fileURL("index.html") + "?match=" + id });
 }
-async function pdfText(file: File) {
+export async function pdfText(file: File) {
   if (file.size > 8e6) throw Error();
   if (/\.txt$/i.test(file.name)) return file.text();
   const pdf = await import(fileURL("pdf.min.mjs"));
@@ -120,7 +120,7 @@ const dict = [
   "TensorFlow",
   "Svelte",
 ];
-function tags(s: string) {
+export function tags(s: string) {
   const src = s
     .toLowerCase()
     .replace(/nodejs/g, "node.js")

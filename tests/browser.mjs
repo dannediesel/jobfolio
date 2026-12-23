@@ -262,7 +262,7 @@ async function exerciseCapture() {
     await cp(dir, fixture, { recursive: true });
     const path = resolve(fixture, "manifest.json");
     const manifest = JSON.parse(await readFile(path, "utf8"));
-    assert.equal(manifest.host_permissions, undefined);
+    assert.deepEqual(manifest.host_permissions, ["https://jobsearch.api.jobtechdev.se/*"]);
     manifest.host_permissions = [
       "http://127.0.0.1/*",
       ...pages.map(([url]) => new URL(url).origin + "/*"),

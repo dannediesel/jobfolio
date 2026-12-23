@@ -1,3 +1,4 @@
+import { Finder } from "./finder";
 import { Match, fromTab } from "./match";
 import { extract, matchConfirmation } from "./capture";
 import { identify, keyFor } from "./sources";
@@ -367,7 +368,11 @@ function App() {
     }
   }, [ready]);
   const [view, setView] = useState(
-      new URLSearchParams(location.search).has("match") ? 3 : 0,
+      new URLSearchParams(location.search).has("match")
+        ? 4
+        : new URLSearchParams(location.search).has("find")
+          ? 3
+          : 0,
     ),
     [board, setBoard] = useState(false),
     [q, query] = useState(""),
@@ -702,6 +707,18 @@ function App() {
     return (
       <div className="capture">
         {confirmation || form || result || err}
+        {!demo && (
+          <button
+            className="match-now"
+            onClick={() =>
+              chrome.tabs.create({
+                url: chrome.runtime.getURL("index.html?find=1"),
+              })
+            }
+          >
+            {t("Hitta jobb med mitt CV", "Find jobs with my CV")} ↗
+          </button>
+        )}
         {!confirmation && !demo && (
           <button
             className="match-now"
@@ -713,7 +730,7 @@ function App() {
               )
             }
           >
-            {t("Matcha mot CV", "Match CV")} ↗
+            {t("Jämför denna annons", "Compare this listing")} ↗
           </button>
         )}
         {!form && (
@@ -734,11 +751,11 @@ function App() {
               t("Översikt", "Overview"),
               t("Kalender", "Calendar"),
               t("Statistik", "Statistics"),
-              ...(!demo ? ["CV-match"] : []),
+              ...(!demo ? [t("Hitta jobb", "Find jobs")] : []),
             ].map((s, i) => (
               <button
                 key={i}
-                className={view === i ? "tabOn" : ""}
+                className={view === i || (view === 4 && i === 3) ? "tabOn" : ""}
                 onClick={() => changeView(i)}
               >
                 {s}
@@ -784,12 +801,26 @@ function App() {
           </div>
         </div>
       </header>
+      {!demo && (
+        <div className="wrap" hidden={view !== 3}>
+          <Finder
+            active={view === 3}
+            t={t}
+            jobs={state.jobs}
+            save={async (job) => {
+              const r = await send({ kind: "save", job });
+              return !!(r?.saved || r?.duplicate);
+            }}
+          />
+        </div>
+      )}
       <main
+        hidden={view === 3}
         className={"wrap " + (flash ? "arrive" : "")}
         key={view}
         onAnimationEnd={() => setFlash(false)}
       >
-        {view === 3 ? (
+        {view === 4 ? (
           <Match t={t} />
         ) : view === 0 ? (
           <>
