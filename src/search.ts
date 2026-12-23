@@ -1,8 +1,10 @@
 import { remoteModel, remoteEvidence, relevance } from "./eligibility";
 import { blank, validDay, day, type Job } from "./model";
 export const base = "https://jobsearch.api.jobtechdev.se/search";
-export type Place = "link" | "remote" | "se";
-export function feeds(place: Place) {
+export type Place = "link" | "remote" | "se" | "both";
+export function feeds(place: Place): string[] {
+  if (place === "both")
+    return [...feeds("link"), ...feeds("remote")] as string[];
   const region =
     place === "link"
       ? "&municipality=bm2x_1mr_Qhx"
@@ -70,36 +72,72 @@ export function asJob(x: Listing): Job {
     deadline: x.deadline,
   };
 }
+// Keep location attached to each request. National ads never bypass the
+// remote gate just because the user also accepts jobs in Linköping.
+type Batch = { url: string; remote: boolean };
+export function batches(place: Place): Batch[] {
+  const areas: Place[] = place === "both" ? ["link", "remote"] : [place];
+  return areas.flatMap((area) => {
+    const urls = feeds(area);
+    if (area === "link")
+      for (const term of ["amanuens", "sommarjobb", "junior"])
+        urls.push(urls[3].replace("q=student", "q=" + term));
+    return urls.map((url) => ({ url, remote: area === "remote" }));
+  });
+}
 export async function collect(place: Place, signal: AbortSignal) {
-  const results = await Promise.allSettled(
-    feeds(place).map(async (url) => {
-      const res = await fetch(url, {
-        signal,
-        credentials: "omit",
-        referrerPolicy: "no-referrer",
-        redirect: "error",
-        cache: "no-store",
-      });
-      if (!res.ok) throw Error();
-      const data = await res.json();
-      if (!Array.isArray(data?.hits)) throw Error();
-      return data.hits.slice(0, 100);
-    }),
-  );
+  const queue = batches(place);
   const pool = new Map<string, Listing>();
-  let failures = 0;
-  for (const res of results) {
-    if (res.status === "rejected") {
-      failures++;
-      continue;
-    }
-    for (const ad of res.value) {
-      const x = listing(ad);
-      if (x && (place !== "remote" || x.remoteProof)) pool.set(x.id, x);
+  let failures = 0,
+    success = 0;
+  async function worker() {
+    while (queue.length && !signal.aborted) {
+      const { url, remote } = queue.shift()!;
+      try {
+        const res = await fetch(url, {
+          signal,
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          redirect: "error",
+          cache: "no-store",
+        });
+        if (!res.ok) throw Error();
+        const data = await res.json();
+        if (!Array.isArray(data?.hits)) throw Error();
+        success++;
+        const params = new URL(url).searchParams;
+        if (
+          params.has("occupation-field") &&
+          params.has("municipality") &&
+          !params.has("offset")
+        ) {
+          const limit = Math.min(300, Number(data.total?.value) || 0);
+          for (let skip = 100; skip < limit; skip += 100)
+            queue.push({ url: url + "&offset=" + skip, remote });
+        }
+        for (const ad of data.hits.slice(0, 100)) {
+          const x = listing(ad);
+          if (!x || (remote && !x.remoteProof)) continue;
+          if (
+            params.has("municipality") &&
+            ad.workplace_address?.municipality_concept_id &&
+            ad.workplace_address.municipality_concept_id !==
+              params.get("municipality")
+          )
+            continue;
+          pool.set(x.id, x);
+        }
+      } catch {
+        failures++;
+      }
     }
   }
-  if (failures === results.length) throw Error();
-  return { ads: [...pool.values()], failures };
+  await Promise.all([worker(), worker(), worker()]);
+  if (!success) throw Error();
+  return {
+    ads: [...pool.values()].sort((a, b) => b.id.localeCompare(a.id)),
+    failures: failures + queue.length,
+  };
 }
 export const junior =
   /student|studera[rt]|utbildar mig|studies|undergraduate|universit(y|et).{0,30}(present|pågående)|pågående.{0,30}utbildning/i;

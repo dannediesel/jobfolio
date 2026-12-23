@@ -82,7 +82,7 @@ test("Deduplicate feeds and survive a single outage without user information in 
   const pool = await collect("link", new AbortController().signal);
   assert.equal(pool.ads.length, 1);
   assert.equal(pool.failures, 1);
-  assert.equal(calls, 4);
+  assert.equal(calls, 7);
 });
 test("A student CV prioritizes a part-time student role over generic full-time jobs", () => {
   const cv = "Software engineering student, JavaScript and React";
@@ -268,4 +268,34 @@ test("Part time must not override explicit seniority, age isn't work experience"
       true,
     ),
   );
+});
+test("Fetch remaining local IT pages once, bound concurrency and reject national onsite ads", async (t) => {
+  const seen = new Set<string>();
+  let parallel = 0,
+    peak = 0;
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    parallel++;
+    peak = Math.max(peak, parallel);
+    await Promise.resolve();
+    parallel--;
+    seen.add(url);
+    const q = new URL(url).searchParams;
+    const ad = {
+      ...raw,
+      id: q.has("workplace-model")
+        ? "99001"
+        : q.get("offset") === "200"
+          ? "99002"
+          : "99003",
+      workplace_model: { concept_id: "ZxwM_gtz_n61", label: "Arbete på plats" },
+    };
+    return Response.json({ hits: [ad], total: { value: 234 } });
+  });
+  const { ads } = await collect("both", new AbortController().signal);
+  assert.deepEqual(
+    ads.map((x) => x.id),
+    ["99003", "99002"],
+  );
+  assert.equal(seen.size, 13);
+  assert.ok(peak <= 3);
 });
