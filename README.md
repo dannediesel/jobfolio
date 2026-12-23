@@ -18,6 +18,10 @@ Open `preview/Jobfolio.html` to try the onboarding, popup simulation and dashboa
 
 To use the real extension, visit `chrome://extensions` or `edge://extensions`, enable developer mode and choose **Load unpacked**. Select the generated `dist` directory. Pin the Jobfolio icon.
 
+## Local matching assets
+
+The first build with CV matching downloads the pinned multilingual E5 model from Hugging Face (about 135 MB) and verifies all four files against [the recorded hashes](legal/model-source.txt). Later builds reuse the verified local cache. The unpacked extension includes the model, so end users need no separate download, API key or account.
+
 ## A day with Jobfolio
 
 1. Open a job listing and click Jobfolio. A single clearly identified JobPosting can be saved immediately. On pages with incomplete data, review the draft first.

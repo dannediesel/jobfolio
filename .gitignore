@@ -4,3 +4,6 @@ preview/
 *.zip
 .DS_Store
 *.log
+local-model/
+*.pdf
+*.env
