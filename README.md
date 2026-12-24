@@ -3,6 +3,28 @@
 <p align="center">One job at a time.</p>
 <p align="center">A local job application tracker for Chrome and Edge. Built with React, TypeScript, Manifest V3 and IndexedDB.</p>
 
+## Work in progress
+
+This is where I'm currently working on the next version of Jobfolio.
+
+After building the initial application tracker, I started thinking about how I could make the actual job search a little easier as well. That led me to experiment with running an AI model locally in the browser and matching job listings against my CV.
+
+### What's new compared to main
+
+- Local AI-powered CV matching.
+- PDF import and CV analysis.
+- Job discovery through Platsbanken.
+- Filtering of remote jobs.
+
+### What I'm working towards
+
+- Personalised job recommendations.
+- Custom search preferences and interests.
+- Support for more job sources.
+- Improving recommendations based on user feedback.
+
+Once everything is working as intended, I'll merge these changes into [main](https://github.com/dannediesel/jobfolio/tree/main).
+
 ## Try it
 
 Jobfolio is an early development build. The unpacked extension starts empty. The standalone preview uses fictional jobs and resets on reload.
