@@ -3,6 +3,9 @@
 
 Jobfolio is a little side project I started alongside my studies at Linköping University.
 
+> **Currently working on**  
+> I'm experimenting with local AI and CV-based job recommendations. You can follow the progress on the [development branch](https://github.com/dannediesel/jobfolio/tree/jobfolio-0.5.0).
+
 ## Why I built this
 
 At some point during my job search, I found myself with way too many browser tabs open, trying to remember which companies I had already applied to, which ones I was still waiting to hear back from and which deadlines were coming up.
