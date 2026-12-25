@@ -1,20 +1,20 @@
 {
   "manifest_version": 3,
-  "name": "Jobfolio",
+  "name": "Tabphase",
   "description": "Save job listings, track applications and plan your next steps. Local storage, no account.",
   "version": "0.2.0",
   "permissions": ["activeTab", "scripting", "alarms"],
   "optional_permissions": ["notifications"],
   "background": { "service_worker": "worker.js" },
   "action": {
-    "default_title": "Jobfolio · Save job",
+    "default_title": "Tabphase · Save job",
     "default_popup": "popup.html"
   },
   "options_page": "index.html",
   "commands": {
     "open-board": {
       "suggested_key": { "default": "Alt+Shift+J" },
-      "description": "Open Jobfolio"
+      "description": "Open Tabphase"
     }
   },
   "icons": { "16": "16.png", "32": "32.png", "48": "48.png", "128": "128.png" }

@@ -165,7 +165,10 @@ header {
   letter-spacing: -0.07em;
 }
 .brand svg {
-  color: var(--accent);
+  color: #5651d5;
+}
+.dark .brand svg {
+  color: #8684F7;
 }
 nav {
   display: flex;

@@ -1,10 +1,11 @@
-<p align="center"><img width="74" height="74" src="./jobfolio.svg" alt="Jobfolio logo"></p>
-<h1 align="center">Jobfolio</h1>
+<p align="center"><img width="74" height="74" src="./tabphase.svg" alt="Tabphase logo"></p>
+<h1 align="center">Tabphase</h1>
+<p align="center">Your entire job search, in one place.</p>
 
-Jobfolio is a little side project I started alongside my studies at Linköping University.
+Tabphase is a little side project I started alongside my studies at Linköping University.
 
 > **Currently working on**  
-> I'm experimenting with local AI and CV-based job recommendations. You can follow the progress on the [development branch](https://github.com/dannediesel/jobfolio/tree/jobfolio-0.5.0).
+> I'm experimenting with local AI and CV-based job recommendations. You can follow the progress on the [development branch](https://github.com/dannediesel/tabphase/tree/tabphase-0.5.0).
 
 ## Why I built this
 
@@ -12,11 +13,11 @@ At some point during my job search, I found myself with way too many browser tab
 
 I figured I could probably build something that would make my life a little easier. And since I had never built a browser extension before, it seemed like a fun excuse to learn something new along the way.
 
-That's pretty much how Jobfolio came about.
+That's pretty much how Tabphase came about.
 
 ## What it does
 
-Jobfolio is a browser extension for Chrome and Edge that helps me keep track of my job applications in one place.
+Tabphase is a browser extension for Chrome and Edge that helps me keep track of my job applications in one place.
 
 Here's what I've added so far.
 
@@ -44,7 +45,7 @@ Everything is stored locally in the browser, so there's no need to create an acc
 
 This was my first time building a browser extension, so there was quite a bit to figure out.
 
-One of the more interesting challenges was getting Jobfolio to extract information from different job websites, since they all structure their listings differently. I also got to work with browser APIs, local data storage and automated testing.
+One of the more interesting challenges was getting Tabphase to extract information from different job websites, since they all structure their listings differently. I also got to work with browser APIs, local data storage and automated testing.
 
 ## What's next?
 
@@ -60,7 +61,7 @@ The demo uses fictional job listings and resets when you refresh the page.
 
 ## Getting started
 
-Jobfolio is an early development build. The unpacked extension starts empty.
+Tabphase is an early development build. A new installation starts empty. If you already use Jobfolio, export a board backup first and rebuild/reload the same unpacked extension directory rather than installing a second copy.
 
 With Node.js 24 and npm installed, run
 
@@ -69,22 +70,22 @@ npm ci
 npm run check
 ```
 
-Open `preview/Jobfolio.html` to try the onboarding, popup simulation and dashboard without installing anything. Choose **Try extension** and use **Try a scenario** to simulate another link to the same job, incomplete fields or an application receipt.
+Open `preview/Tabphase.html` to try the onboarding, popup simulation and dashboard without installing anything. Choose **Try extension** and use **Try a scenario** to simulate another link to the same job, incomplete fields or an application receipt.
 
-To use the real extension, visit `chrome://extensions` or `edge://extensions`, enable developer mode and choose **Load unpacked**. Select the generated `dist` directory. Pin the Jobfolio icon.
+To use the real extension, visit `chrome://extensions` or `edge://extensions`, enable developer mode and choose **Load unpacked**. Select the generated `dist` directory. Pin the Tabphase icon.
 
 ### Using the extension
 
-1. Open a job listing and click Jobfolio. A single clearly identified JobPosting can be saved immediately. On pages with incomplete data, review the draft first.
+1. Open a job listing and click Tabphase. A single clearly identified JobPosting can be saved immediately. On pages with incomplete data, review the draft first.
 2. Open the dashboard with **Alt + Shift + J** or the extension options page. Add an unsolicited application with just an employer name.
-3. Use the stage menu or drag a card on the board. Jobfolio suggests a next step in the current language. Type your own to override it, or choose **Reset suggestion** to follow the stage again.
-4. After applying, click Jobfolio on the confirmation page. When it recognizes a Swedish or English confirmation, check the selected job or pick a saved one and click **Mark as applied**. You can also add a new application or mark a job directly from the listing receipt. Jobfolio never submits an application.
+3. Use the stage menu or drag a card on the board. Tabphase suggests a next step in the current language. Type your own to override it, or choose **Reset suggestion** to follow the stage again.
+4. After applying, click Tabphase on the confirmation page. When it recognizes a Swedish or English confirmation, check the selected job or pick a saved one and click **Mark as applied**. You can also add a new application or mark a job directly from the listing receipt. Tabphase never submits an application.
 5. Give a step a date to put it on the calendar. A new stage clears the old automatic step's reminder. Custom tasks keep their dates. Closing an application pauses reminders.
 6. Switch between Swedish and English, or choose Midnight, Archipelago or Iris in settings. Export a JSON backup before removing the extension.
 
 ## How job listings are detected
 
-In version 0.2.0, clicking the Jobfolio icon tells the extension to read the active tab. One structured JobPosting with an employer, role and consistent detail URL can be saved immediately. The popup displays the source, location, employment type, work arrangement and closing date when available. Jobs already saved retain notes, stage and edits. Uncertain pages open a draft. Closing the draft leaves storage untouched.
+In version 0.2.0, clicking the Tabphase icon tells the extension to read the active tab. One structured JobPosting with an employer, role and consistent detail URL can be saved immediately. The popup displays the source, location, employment type, work arrangement and closing date when available. Jobs already saved retain notes, stage and edits. Uncertain pages open a draft. Closing the draft leaves storage untouched.
 
 | Source | Duplicate identity | Examples of review hints |
 | --- | --- | --- |

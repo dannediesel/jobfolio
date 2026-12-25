@@ -73,9 +73,9 @@ try {
   await shot(p, "save");
   await p.getByText("Fortsätt").click();
   await settled("last");
-  await p.getByText("Öppna Jobfolio").waitFor();
+  await p.getByText("Öppna Tabphase").waitFor();
   await shot(p, "themes");
-  await p.getByRole("button", { name: "Öppna Jobfolio" }).click();
+  await p.getByRole("button", { name: "Öppna Tabphase" }).click();
   await p.waitForURL(base + "index.html");
   const button = (name) => p.getByRole("button", { name, exact: true });
   await button("Ny ansökan").click();
@@ -137,7 +137,7 @@ try {
     "Popup fallback, status change, undo and cross-tab refresh passed",
   );
   const demo = await ctx.newPage();
-  await demo.goto(pathToFileURL(resolve("preview/Jobfolio.html")).href);
+  await demo.goto(pathToFileURL(resolve("preview/Tabphase.html")).href);
   await demo.getByText("Hoppa över").click();
   await demo.getByText("Nordform", { exact: true }).first().waitFor();
   await shot(demo, "dashboard");
@@ -222,7 +222,7 @@ async function exerciseCapture() {
   const { mkdtemp, cp, rm, readFile, writeFile } =
     await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
-  const fixture = await mkdtemp(resolve(tmpdir(), "jobfolio-fixture-"));
+  const fixture = await mkdtemp(resolve(tmpdir(), "tabphase-fixture-"));
   const listing = {
     "@type": "JobPosting",
     title: "Systems Engineer",
