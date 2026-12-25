@@ -372,8 +372,8 @@ export function Intro({
               <i />
               <i />
               <i />
-              <span className="push mono">jobb.example</span>
               <button
+                style={{ marginLeft: "auto" }}
                 aria-label={t("Prova ikonen", "Try the icon")}
                 onClick={() => tryIt(!tried)}
               >
@@ -386,8 +386,8 @@ export function Intro({
                   <Check size={19} />
                   {t("Annons sparad", "Job saved")}
                 </span>
-                <h3>Frontend Engineer</h3>
-                <span className="small">Linje · Linköping</span>
+                <h3>Backend Developer</h3>
+                <span className="small">Spotify · Stockholm</span>
                 <div className="foot">
                   <button className="link" onClick={() => tryIt(false)}>
                     {t("Ångra", "Undo")}
@@ -399,8 +399,8 @@ export function Intro({
               </div>
             ) : (
               <div className="paper" key="listing">
-                <span className="small">Linje · Linköping</span>
-                <h3>Frontend Engineer</h3>
+                <span className="small">Spotify · Stockholm</span>
+                <h3>Backend Developer</h3>
                 <div className="skeleton" />
                 <button className="link" onClick={() => tryIt(true)}>
                   <MousePointer2 size={16} />
