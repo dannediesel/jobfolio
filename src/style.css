@@ -1153,42 +1153,42 @@ dialog.capture .brand {
 }
 
 body:not(.dark)[data-tone="0"] {
-  --paper: #dcefeb;
-  --fg: #123936;
-  --muted: #355e60;
-  --light: #4d7778;
-  --nav: #087d82;
-  --wash: #bfe4df;
-  --rule: #a9d2cd;
-  --raised: #f4fcfa;
-  --accent: #087d82;
-  --hot: #075e68;
-  --lineart: #21656b;
-  --far: #9bd8d1;
-  --mid: #46afa9;
-  --near: #176b73;
-  --sun-a: #c0f7e3;
-  --sun-b: #4ac6c5;
-  --shadow: 0 20px 70px #12393620, 0 3px 14px #1239360c;
+  --paper: #d5edf8;
+  --fg: #12314b;
+  --muted: #315975;
+  --light: #3f6581;
+  --nav: #006c9b;
+  --wash: #b9dfee;
+  --rule: #8ec1d8;
+  --raised: #f2fbff;
+  --accent: #006c9b;
+  --hot: #07517b;
+  --lineart: #1c5f8b;
+  --far: #97dce9;
+  --mid: #39b9da;
+  --near: #1979b1;
+  --sun-a: #b2f6f7;
+  --sun-b: #39c4ed;
+  --shadow: 0 20px 70px #10354f20, 0 3px 14px #10354f0c;
 }
 body:not(.dark)[data-tone="2"] {
-  --paper: #f2e3fa;
-  --fg: #402452;
-  --muted: #725184;
-  --light: #88669c;
-  --nav: #9139ab;
-  --wash: #e6c6f3;
-  --rule: #d8b7e7;
-  --raised: #fdf5ff;
-  --accent: #9139ab;
-  --hot: #74218f;
-  --lineart: #79448d;
-  --far: #d6a5ea;
-  --mid: #b475d7;
-  --near: #743ba3;
-  --sun-a: #ffc8e6;
-  --sun-b: #b573e4;
-  --shadow: 0 20px 70px #602b7b20, 0 3px 14px #602b7b0c;
+  --paper: #fff0ed;
+  --fg: #481c48;
+  --muted: #713b67;
+  --light: #825076;
+  --nav: #9d246d;
+  --wash: #f7cbe3;
+  --rule: #e7a9cd;
+  --raised: #fff9f7;
+  --accent: #9d246d;
+  --hot: #791a57;
+  --lineart: #a43e85;
+  --far: #f5adde;
+  --mid: #d66bc1;
+  --near: #8233a0;
+  --sun-a: #ffcf99;
+  --sun-b: #e968bc;
+  --shadow: 0 20px 70px #8d316620, 0 3px 14px #8d31660c;
 }
 body:not(.dark):not([data-tone="3"]) .disc {
   fill: url(#jf-dawn);
@@ -1274,4 +1274,69 @@ body:not(.dark):not([data-tone="3"]) .check:hover {
   color: var(--fg);
   font-size: 14px;
   margin-top: 6px;
+}
+
+/* Archipelago: ocean-blue navigation and a deep-water dashboard hero. */
+body:not(.dark)[data-tone="0"] header:has(.bar),
+body:not(.dark)[data-tone="0"] .hero {
+  --fg: #effbff;
+  --muted: #c3e6f4;
+  --light: #a7d7e9;
+  --rule: #39738f;
+  --wash: #164c70;
+  --raised: #205b80;
+  --nav: #6bdef5;
+  --accent: #6bdef5;
+  --hot: #9af0ff;
+  --white: #082d48;
+  --far: #439dc5;
+  --mid: #64cfe3;
+  --near: #abe9ef;
+  --lineart: #9ddcec;
+  color: var(--fg);
+  background: #103b5b;
+}
+body:not(.dark)[data-tone="0"] header:has(.bar) {
+  background: #082e4a;
+  border-bottom-color: #1c6082;
+}
+body:not(.dark)[data-tone="0"] .hero {
+  background: linear-gradient(120deg, #082e4a, #125b83);
+  border-radius: 22px;
+  padding-inline: clamp(18px, 3vw, 36px);
+  margin-block: 24px;
+  overflow: hidden;
+}
+body:not(.dark)[data-tone="0"] .hero .orb .disc {
+  fill: #6bdef5;
+}
+body:not(.dark)[data-tone="0"] .hero .orb .cutout {
+  fill: #125b83;
+}
+body:not(.dark)[data-tone="0"] header:has(.bar) .brand svg {
+  color: #b7c1ff;
+}
+body:not(.dark)[data-tone="0"] .head {
+  background: #b9dfee;
+  border-radius: 8px 8px 0 0;
+}
+/* Iris: luminous blush surfaces, orchid headings and berry highlights. */
+body:not(.dark)[data-tone="2"] header:has(.bar) {
+  background: #f7cbe3;
+  border-bottom: 3px solid #9d246d;
+}
+body:not(.dark)[data-tone="2"] .hero {
+  background: linear-gradient(120deg, #ffe2cc, #f8cce8 65%, #e6c6fa);
+  border: 1px solid #e7a9cd;
+  border-radius: 22px;
+  padding-inline: clamp(18px, 3vw, 36px);
+  margin-block: 24px;
+  overflow: hidden;
+}
+body:not(.dark)[data-tone="2"] .hero .orb .disc {
+  fill: #d66bc1;
+}
+body:not(.dark)[data-tone="2"] .head {
+  background: #f7cbe3;
+  border-radius: 8px 8px 0 0;
 }

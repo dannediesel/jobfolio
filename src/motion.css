@@ -293,10 +293,10 @@ body {
   background: linear-gradient(135deg, #111217 48%, #8684f7 49%);
 }
 .palettes .sea {
-  background: linear-gradient(135deg, #bfe4df 48%, #087d82 49%);
+  background: linear-gradient(135deg, #b9dfee 48%, #006c9b 49%);
 }
 .palettes .iris {
-  background: linear-gradient(135deg, #e6c6f3 48%, #9139ab 49%);
+  background: linear-gradient(135deg, #f7cbe3 48%, #9d246d 49%);
 }
 .start {
   border-radius: 28px;
@@ -779,4 +779,11 @@ html:has(.story) {
   .start {
     min-height: 36px;
   }
+}
+
+body:not(.dark)[data-tone="0"] .story {
+  --glow: #39c4ed55;
+}
+body:not(.dark)[data-tone="2"] .story {
+  --glow: #e968bc55;
 }
