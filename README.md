@@ -55,7 +55,9 @@ It's still a work in progress, and there's plenty of room for improvement. If so
 
 ## Demo
 
-If you're curious, you can [try the demo here](https://dannediesel.github.io/jobfolio.html) without installing anything.
+Visit the [Tabphase project page](https://dannediesel.github.io/tabphase/).
+
+If you're curious, you can [try the demo here](https://dannediesel.github.io/tabphase.html) without installing anything.
 
 The demo uses fictional job listings and resets when you refresh the page.
 
