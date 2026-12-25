@@ -1,8 +1,3 @@
-:root {
-  --accent: #eb6646;
-  --wash: #efeee9;
-  --fg: #152e43;
-}
 body {
   overflow-x: hidden;
 }
@@ -10,19 +5,16 @@ body {
   height: 300vh;
   position: relative;
   overflow: clip;
-  --peach: var(--hot);
-  --glow: #ff87582c;
+  --intro-accent: var(--hot);
+  --glow: #8684f726;
   --far-wave: var(--far);
   --mid-wave: var(--mid);
   --near-wave: var(--near);
 }
 .dark .story {
-  --peach: #ffb48c;
-  --glow: #fc895333;
-  --far-wave: #dda881;
-  --mid-wave: #eebba1;
-  --near-wave: #ffe6cd;
-  background: #141817;
+  --intro-accent: var(--accent);
+  --glow: #8684f73d;
+  background: var(--paper);
 }
 .stage {
   --pos: 0;
@@ -63,7 +55,7 @@ body {
   background: linear-gradient(transparent, var(--paper));
 }
 .dark .waves:after {
-  background: linear-gradient(transparent, #141817);
+  background: linear-gradient(transparent, var(--paper));
 }
 @media (prefers-reduced-motion: no-preference) {
   .ridge,
@@ -105,8 +97,8 @@ body {
   border-radius: 100%;
   background: linear-gradient(
     163deg,
-    var(--sun-a, #ffd1a0),
-    var(--sun-b, #fc7655) 82%
+    var(--sun-a, #b7b5ff),
+    var(--sun-b, #7773f0) 82%
   );
   box-shadow: 0 0 110px 34px var(--glow);
   transform: translate(-50%, calc(-50% - 10vh * var(--sun)))
@@ -157,7 +149,7 @@ body {
 }
 .chapter em {
   font-style: normal;
-  color: var(--peach);
+  color: var(--intro-accent);
 }
 .chapter p {
   max-width: 435px;
@@ -298,13 +290,13 @@ body {
   border-radius: 50%;
   height: 32px;
   width: 32px;
-  background: linear-gradient(135deg, #25302f 48%, #ff9569 49%);
+  background: linear-gradient(135deg, #111217 48%, #8684f7 49%);
 }
 .palettes .sea {
-  background: linear-gradient(135deg, #335476 48%, #ff8960 49%);
+  background: linear-gradient(135deg, #e5eaf4 48%, #4f54b8 49%);
 }
 .palettes .iris {
-  background: linear-gradient(135deg, #6f56a0 48%, #ecaac4 49%);
+  background: linear-gradient(135deg, #ece6f6 48%, #6650bd 49%);
 }
 .start {
   border-radius: 28px;
@@ -313,8 +305,8 @@ body {
   font-size: 16px;
 }
 .dark .start {
-  background: #ffbc95;
-  color: #2c1c16;
+  background: var(--nav);
+  color: var(--white);
 }
 @media (max-width: 820px) {
   .introbar {
@@ -709,7 +701,7 @@ html:has(.story) {
   box-shadow: 0 5px 25px #0001;
 }
 .dark .follow {
-  background: #161916ed;
+  background: #111217ed;
 }
 .follow:hover {
   background: var(--wash);
