@@ -71,7 +71,7 @@ async function tick() {
     await chrome.notifications.create("job-" + j.id, {
       type: "basic",
       iconUrl: "128.png",
-      title: "Jobfolio",
+      title: "Tabphase",
       message:
         state.prefs.lang === "sv"
           ? "Du har en uppgift att följa upp."

@@ -23,9 +23,9 @@ await build({
   entryPoints: ["src/app.tsx", "src/worker.ts"],
   outdir: "dist",
 });
-for (const file of ["manifest.json", "NOTICES.txt", "jobfolio.svg", "LICENSE"])
+for (const file of ["manifest.json", "NOTICES.txt", "tabphase.svg", "LICENSE"])
   copyFileSync(file, "dist/" + file);
-const icon = read("jobfolio.svg", "utf8");
+const icon = read("tabphase.svg", "utf8");
 for (const width of [16, 32, 48, 128, 512])
   write(
     "dist/" + width + ".png",
@@ -38,8 +38,8 @@ const styles = ["fonts", "style", "motion", "match"]
   .join("\n");
 write("dist/app.css", styles);
 const shell = (demo, page) =>
-  '<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jobfolio</title><link rel="icon" href="' +
-  (demo ? "data:image/svg+xml," + encodeURIComponent(icon) : "jobfolio.svg") +
+  '<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tabphase</title><link rel="icon" href="' +
+  (demo ? "data:image/svg+xml," + encodeURIComponent(icon) : "tabphase.svg") +
   '">' +
   (demo
     ? "<style>" + styles + "</style>"
@@ -57,7 +57,7 @@ const shell = (demo, page) =>
   "</body></html>";
 for (const page of ["index", "welcome", "popup"])
   write("dist/" + page + ".html", shell(false, page));
-write("preview/Jobfolio.html", shell(true, "demo"));
+write("preview/Tabphase.html", shell(true, "demo"));
 
 import { cpSync } from "node:fs";
 await build({

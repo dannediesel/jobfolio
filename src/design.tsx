@@ -20,15 +20,19 @@ export function Brand() {
     <div className="brand">
       <svg
         aria-hidden="true"
-        width="31"
+        width="32"
         height="32"
-        viewBox="0 0 34 36"
-        fill="currentColor"
+        viewBox="0 0 64 64"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="5.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       >
-        <path d="M21 2H32L24 25C21 33 11 36 4 30L1 27C8 28 13 25 15 19Z" />
-        <path d="M8 6H18L13 19C11 24 5 25 1 23Z" />
+        <path d="M26 20 28 16 Q29 13 33 13 H50 Q54 13 52 17 L47 33" />
+        <path d="M11 45 18 29 Q19 26 23 26 H39 Q43 26 42 30 L37 45" />
       </svg>
-      Jobfolio
+      Tabphase
     </div>
   );
 }
@@ -344,8 +348,8 @@ export function Intro({
           </h1>
           <p data-cue="copy">
             {t(
-              "Samla annonser, följ dina ansökningar och se vad som väntar härnäst.",
-              "Save jobs, track applications and see what comes next.",
+              "Hela ditt jobbsökande, på ett ställe.",
+              "Your entire job search, in one place.",
             )}
           </p>
         </section>
@@ -358,8 +362,8 @@ export function Intro({
             </h2>
             <p data-cue="copy">
               {t(
-                "Fäst Jobfolio i verktygsfältet. Klicka på ikonen när du hittar ett jobb du gillar. Om något saknas får du fylla i det själv.",
-                "Pin Jobfolio to your toolbar. Click its icon on a job you like. You can fill in any missing details.",
+                "Fäst Tabphase i verktygsfältet. Klicka på ikonen när du hittar ett jobb du gillar. Om något saknas får du fylla i det själv.",
+                "Pin Tabphase to your toolbar. Click its icon on a job you like. You can fill in any missing details.",
               )}
             </p>
           </div>
@@ -427,7 +431,7 @@ export function Intro({
           <button data-cue="action" className="primary start" onClick={enter}>
             {demo
               ? t("Öppna demon", "Open demo")
-              : t("Öppna Jobfolio", "Open Jobfolio")}
+              : t("Öppna Tabphase", "Open Tabphase")}
           </button>
         </section>
         <div className="steps">

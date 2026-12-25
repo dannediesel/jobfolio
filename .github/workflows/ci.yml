@@ -1,4 +1,4 @@
-name: Verify Jobfolio
+name: Verify Tabphase
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
       - run: npm run check
       - uses: actions/upload-artifact@v6
         with:
-          name: Jobfolio-Chromium
+          name: Tabphase-Chromium
           path: dist/
       - run: npx playwright install --with-deps chromium --no-shell
       - run: npm run test:browser

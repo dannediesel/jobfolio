@@ -140,8 +140,8 @@ function reviewMessage(reason: Result["review"], t: T) {
       );
     case "changed":
       return t(
-        "Sidan ändrades. Öppna Jobfolio igen på rätt annons.",
-        "The page changed. Reopen Jobfolio on the correct listing.",
+        "Sidan ändrades. Öppna Tabphase igen på rätt annons.",
+        "The page changed. Reopen Tabphase on the correct listing.",
       );
     case "closed":
       return t(
@@ -335,7 +335,7 @@ function App() {
             editing(r.draft);
           } else if (r) show(r);
         } catch {
-          error("Jobfolio · Try again");
+          error("Tabphase · Try again");
         }
       } else await send({ kind: "get" });
     }
@@ -1209,7 +1209,7 @@ function App() {
               className="primary"
               onClick={() => {
                 const a = document.createElement("a");
-                a.download = "Jobfolio-" + today + ".json";
+                a.download = "Tabphase-" + today + ".json";
                 a.href = URL.createObjectURL(
                   new Blob([JSON.stringify(state)], {
                     type: "application/json",

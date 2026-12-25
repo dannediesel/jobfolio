@@ -1,11 +1,11 @@
-<p align="center"><img width="74" height="74" src="./jobfolio.svg" alt="Jobfolio logo"></p>
-<h1 align="center">Jobfolio</h1>
-<p align="center">One job at a time.</p>
+<p align="center"><img width="74" height="74" src="./tabphase.svg" alt="Tabphase logo"></p>
+<h1 align="center">Tabphase</h1>
+<p align="center">Your entire job search, in one place.</p>
 <p align="center">A local job application tracker for Chrome and Edge. Built with React, TypeScript, Manifest V3 and IndexedDB.</p>
 
 ## Work in progress
 
-This is where I'm currently working on the next version of Jobfolio.
+This is where I'm currently working on the next version of Tabphase.
 
 After building the initial application tracker, I started thinking about how I could make the actual job search a little easier as well. That led me to experiment with running an AI model locally in the browser and matching job listings against my CV.
 
@@ -23,11 +23,11 @@ After building the initial application tracker, I started thinking about how I c
 - Support for more job sources.
 - Improving recommendations based on user feedback.
 
-Once everything is working as intended, I'll merge these changes into [main](https://github.com/dannediesel/jobfolio/tree/main).
+Once everything is working as intended, I'll merge these changes into [main](https://github.com/dannediesel/tabphase/tree/main).
 
 ## Try it
 
-Jobfolio is an early development build. The unpacked extension starts empty. The standalone preview uses fictional jobs and resets on reload.
+Tabphase is an early development build. A new installation starts empty. If you already use Jobfolio, export a board backup first and rebuild/reload the same unpacked extension directory rather than installing a second copy. The standalone preview uses fictional jobs and resets on reload.
 
 With Node.js 24 and npm installed, run
 
@@ -36,20 +36,20 @@ npm ci
 npm run check
 ```
 
-Open `preview/Jobfolio.html` to try the onboarding, popup simulation and dashboard without installing anything. Choose **Try extension** and use **Try a scenario** to simulate another link to the same job, incomplete fields or an application receipt.
+Open `preview/Tabphase.html` to try the onboarding, popup simulation and dashboard without installing anything. Choose **Try extension** and use **Try a scenario** to simulate another link to the same job, incomplete fields or an application receipt.
 
-To use the real extension, visit `chrome://extensions` or `edge://extensions`, enable developer mode and choose **Load unpacked**. Select the generated `dist` directory. Pin the Jobfolio icon.
+To use the real extension, visit `chrome://extensions` or `edge://extensions`, enable developer mode and choose **Load unpacked**. Select the generated `dist` directory. Pin the Tabphase icon.
 
 ## Local matching assets
 
 The first build with CV matching downloads the pinned multilingual E5 model from Hugging Face (about 135 MB) and verifies all four files against [the recorded hashes](legal/model-source.txt). Later builds reuse the verified local cache. The unpacked extension includes the model, so end users need no separate download, API key or account.
 
-## A day with Jobfolio
+## A day with Tabphase
 
-1. Open a job listing and click Jobfolio. A single clearly identified JobPosting can be saved immediately. On pages with incomplete data, review the draft first.
+1. Open a job listing and click Tabphase. A single clearly identified JobPosting can be saved immediately. On pages with incomplete data, review the draft first.
 2. Open the dashboard with **Alt + Shift + J** or the extension options page. Add an unsolicited application with just an employer name.
-3. Use the stage menu or drag a card on the board. Jobfolio suggests a next step in the current language. Type your own to override it, or choose **Reset suggestion** to follow the stage again.
-4. After applying, click Jobfolio on the confirmation page. When it recognizes a Swedish or English confirmation, check the selected job or pick a saved one and click **Mark as applied**. You can also add a new application or mark a job directly from the listing receipt. Jobfolio never submits an application.
+3. Use the stage menu or drag a card on the board. Tabphase suggests a next step in the current language. Type your own to override it, or choose **Reset suggestion** to follow the stage again.
+4. After applying, click Tabphase on the confirmation page. When it recognizes a Swedish or English confirmation, check the selected job or pick a saved one and click **Mark as applied**. You can also add a new application or mark a job directly from the listing receipt. Tabphase never submits an application.
 5. Give a step a date to put it on the calendar. A new stage clears the old automatic step's reminder. Custom tasks keep their dates. Closing an application pauses reminders.
 6. Switch between Swedish and English, or choose Midnight, Archipelago or Iris in settings. Export a JSON backup before removing the extension.
 

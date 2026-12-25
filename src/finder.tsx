@@ -283,8 +283,8 @@ export function Finder({
       <h1>{t("Hitta jobb med ditt CV", "Find jobs with your CV")}</h1>
       <p className="f-sub">
         {t(
-          "Ladda upp ditt CV så hämtar Jobfolio annonser från Platsbanken och väljer ut jobb som passar din profil.",
-          "Upload your CV. Jobfolio fetches listings from Platsbanken and picks roles that fit your profile.",
+          "Ladda upp ditt CV så hämtar Tabphase annonser från Platsbanken och väljer ut jobb som passar din profil.",
+          "Upload your CV. Tabphase fetches listings from Platsbanken and picks roles that fit your profile.",
         )}
       </p>
       <div className="f-start">
