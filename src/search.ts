@@ -172,6 +172,8 @@ export function prelim(
   const {
     tech,
     eligible,
+    incompatible,
+    software,
     overlap: same,
   } = relevance(head, body, x.field, cv, skills, shared, matching, top);
   const studentRole =
@@ -206,6 +208,8 @@ export function prelim(
   return {
     x,
     eligible,
+    incompatible,
+    software,
     score,
     baseScore,
     entry,

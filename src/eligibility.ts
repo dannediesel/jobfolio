@@ -103,7 +103,7 @@ export function relevance(
   const overlap = same.filter((w) => !generic.test(w));
   const incompatible = body
     .slice(head.length)
-    .split(/[.!?;\n]+/)
+    .split(/[.!?;•▪\n]+/)
     .some((line) => {
       if (!studies.test(line) || (software && dev.test(line))) return false;
       const named = areas.filter((re) => re.test(line));
@@ -120,11 +120,11 @@ export function relevance(
       cv,
     )
   )
-    return { tech: false, eligible: false, overlap };
+    return { tech: false, eligible: false, overlap, incompatible, software };
   const related =
     areas.some((re) => re.test(cv) && re.test(head)) ||
     overlap.some((w) => w.length >= 6 && top.has(w)) ||
     core.length >= 2;
   const eligible = !incompatible && (software ? tech : related);
-  return { tech, eligible, overlap };
+  return { tech, eligible, overlap, incompatible, software };
 }
